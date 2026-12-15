@@ -53,6 +53,14 @@ class WalkerController extends Controller
 
     public function saveKyc(Request $request)
     {
+        return $this->persistKyc($request) === 'submitted'
+            ? redirect()->route('walker.kyc')->with('success', 'KYC submitted! We\'ll review it soon 🙌')
+            : redirect()->route('walker.kyc')->with('success', 'Profile updated.');
+    }
+
+    /** Validates and saves profile + KYC. Shared by the website and the app API. */
+    public function persistKyc(Request $request): string
+    {
         $u = $request->user();
         $p = $u->walkerProfile;
         $locked = $p->kyc_status === 'pending';
@@ -103,9 +111,9 @@ class WalkerController extends Controller
 
         if (($profile['kyc_status'] ?? null) === 'pending') {
             Notifier::many(User::where('role', 'admin')->get(), 'New KYC to review', $u->displayName().' submitted KYC.', ['url' => route('admin.walkers.show', $u)]);
-            return redirect()->route('walker.kyc')->with('success', 'KYC submitted! We\'ll review it soon 🙌');
+            return 'submitted';
         }
-        return redirect()->route('walker.kyc')->with('success', 'Profile updated.');
+        return 'updated';
     }
 
     public function toggleOnline(Request $request)

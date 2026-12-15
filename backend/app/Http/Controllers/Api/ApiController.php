@@ -273,8 +273,9 @@ class ApiController extends Controller
 
     public function saveKyc(Request $request)
     {
-        $res = app(\App\Http\Controllers\Walker\WalkerController::class)->saveKyc($request);
-        return $this->walkerProfile($request);
+        $result = app(\App\Http\Controllers\Walker\WalkerController::class)->persistKyc($request);
+        $request->user()->unsetRelation('walkerProfile');
+        return $this->walkerProfile($request)->setData(array_merge($this->walkerProfile($request)->getData(true), ['result' => $result]));
     }
 
     protected function approvedWalker(Request $request): ?\Illuminate\Http\JsonResponse

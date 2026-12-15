@@ -274,4 +274,20 @@ class PlatformTest extends TestCase
         \App\Services\BookingService::markPaid($b);
         return $b->fresh();
     }
+
+    public function test_api_walker_kyc_submission(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $this->postJson('/api/v1/auth/otp', ['phone' => '9333333333', 'role' => 'walker'])->assertOk();
+        $t = $this->postJson('/api/v1/auth/verify', ['phone' => '9333333333', 'otp' => '123456', 'role' => 'walker', 'name' => 'App Walker'])->assertOk()->assertJsonPath('kyc_status', 'incomplete')->json('token');
+        $h = ['Authorization' => 'Bearer '.$t, 'Accept' => 'application/json'];
+        $this->getJson('/api/v1/walker/requests', $h)->assertStatus(403);
+        $this->post('/api/v1/walker/profile', ['name' => 'App Walker'], $h)->assertStatus(422);
+        $this->post('/api/v1/walker/profile', [
+            'name' => 'App Walker', 'bio' => 'Hi', 'experience_years' => 1, 'dob' => '1990-01-01', 'address' => 'Pune',
+            'areas' => [Area::first()->id], 'pet_types' => [PetType::first()->id], 'id_type' => 'pan', 'id_number' => 'ABCDE1234F',
+            'avatar' => UploadedFile::fake()->image('a.jpg'), 'id_front' => UploadedFile::fake()->image('f.jpg'), 'selfie' => UploadedFile::fake()->image('s.jpg'),
+        ], $h)->assertOk()->assertJsonPath('result', 'submitted')->assertJsonPath('profile.kyc_status', 'pending');
+    }
 }
