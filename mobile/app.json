@@ -59,7 +59,7 @@
     "backgroundColor": "#ffd34d",
     "primaryColor": "#ff5a36",
     "extra": {
-      "apiUrl": "https://yourdomain.com"
+      "apiUrl": "https://petwalkerclub.com"
     },
     "ios": {
       "bundleIdentifier": "com.petwalkerclub.app"

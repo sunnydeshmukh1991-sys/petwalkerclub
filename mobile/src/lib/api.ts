@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 
-export const API_URL: string = ((Constants.expoConfig?.extra as any)?.apiUrl || 'https://yourdomain.com').replace(/\/$/, '');
+export const API_URL: string = ((Constants.expoConfig?.extra as any)?.apiUrl || 'https://petwalkerclub.com').replace(/\/$/, '');
 const TOKEN_KEY = 'pwc_token';
 
 let token: string | null = null;
