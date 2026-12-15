@@ -22,6 +22,14 @@ Route::get('/firebase-messaging-sw.js', fn () => response()->view('firebase-sw')
 Route::get('/install', [\App\Http\Controllers\InstallController::class, 'show'])->name('install');
 Route::post('/install', [\App\Http\Controllers\InstallController::class, 'run'])->middleware('throttle:5,1');
 
+// Fallback for hosts where the public/storage symlink can't be created
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+    return response()->file($disk->path($path), ['Cache-Control' => 'public, max-age=604800']);
+})->where('path', '(avatars|pets)/.*')->name('storage.fallback');
+
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [OtpLoginController::class, 'show'])->name('login');
