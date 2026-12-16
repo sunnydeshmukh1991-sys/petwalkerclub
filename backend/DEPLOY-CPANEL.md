@@ -60,8 +60,11 @@ Then add your **Areas**, check the **Pet types**, and (optional) set **Price sur
 - [ ] Cron job running (Admin dashboard works and old searching bookings get cancelled)
 - [ ] `APP_DEBUG=false`
 
-## Updating later
-Upload the new zip, extract over the old folder (your `.env` and uploads in `storage/` are kept), then visit Admin once. If the new version adds database changes, the release notes will say so.
+## Updating later (site already live)
+1. Take a backup in cPanel (File Manager → compress `petwalkerclub/`, and phpMyAdmin → Export).
+2. Upload **`petwalkerclub-update.zip`** (not the full zip) to your home folder and **Extract** it, overwriting files. It has no `.env` and no `storage/`, so your settings, keys and uploads stay safe.
+3. If you used Option B (files in `public_html`), also copy the new `petwalkerclub/public/build/` folder into `public_html/build/`.
+4. Log in to **Admin**. If a red **"database update pending"** bar shows, press **Run updates now**.
 
 ## Troubleshooting
 - **500 error:** check `petwalkerclub/storage/logs/laravel.log`. Usually a wrong DB password or a missing PHP extension.
