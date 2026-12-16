@@ -12,7 +12,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script>try{var t=localStorage.getItem('pwc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if(is_file(public_path('build/manifest.json')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        {{-- Missing build folder (bad upload): don't crash the whole site. --}}
+        <style>body{font-family:Nunito,sans-serif;background:#ffd34d;color:#1d1a2f}</style>
+        <div style="background:#ff5a36;color:#fff;padding:10px 16px;font-weight:700;text-align:center">Site styles are missing: upload the <code>public/build</code> folder from the latest zip.</div>
+    @endif
     {{ $head ?? '' }}
 </head>
 <body class="min-h-dvh antialiased {{ $bodyClass }}">
