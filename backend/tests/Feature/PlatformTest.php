@@ -331,6 +331,7 @@ class PlatformTest extends TestCase
         $this->actingAs($admin)->get(route('admin.pets.vaccine', $kiwi))->assertOk();
         $this->get(route('admin.owners.show', $owner))->assertOk()->assertSee('Vaccine cert');
         $this->get('/admin')->assertOk()->assertDontSee('database update');
+        $this->get(route('admin.system'))->assertOk()->assertSee('Database is up to date');
         $this->post(route('admin.system.update'))->assertRedirect();
     }
 

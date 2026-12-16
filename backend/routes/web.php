@@ -122,6 +122,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports');
     Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
+    Route::get('/system', [Admin\SettingsController::class, 'system'])->name('system');
     Route::post('/system/update', [Admin\SettingsController::class, 'runUpdates'])->name('system.update');
     Route::get('/settings/{group?}', [Admin\SettingsController::class, 'edit'])->name('settings');
     Route::post('/settings/{group}', [Admin\SettingsController::class, 'update'])->name('settings.update');

@@ -11,6 +11,7 @@
         ['admin.surge', '⚡', 'Price surge'],
         ['admin.reports', '📈', 'Reports'],
         ['admin.settings', '⚙️', 'Settings & keys'],
+        ['admin.system', '🛠️', 'System update', count(\App\Http\Controllers\Admin\SettingsController::pendingMigrations()) ?: null],
         ['admin.account', '🔐', 'Admin account'],
     ];
 @endphp

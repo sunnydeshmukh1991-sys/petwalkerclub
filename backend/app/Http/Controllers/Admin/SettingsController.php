@@ -116,10 +116,37 @@ class SettingsController extends Controller
         }
     }
 
+    public function system()
+    {
+        $error = null;
+        try {
+            $m = app('migrator');
+            $files = array_keys($m->getMigrationFiles(database_path('migrations')));
+            $ran = $m->repositoryExists() ? $m->getRepository()->getRan() : [];
+            $pending = array_values(array_diff($files, $ran));
+        } catch (\Throwable $e) {
+            $files = $pending = [];
+            $error = $e->getMessage();
+        }
+        $checks = [
+            ['PHP version '.PHP_VERSION, version_compare(PHP_VERSION, '8.3.0', '>=')],
+            ['Style files (public/build)', is_file(public_path('build/manifest.json'))],
+            ['storage/ is writable', is_writable(storage_path('app')) && is_writable(storage_path('framework/views'))],
+            ['Debug mode off (APP_DEBUG=false)', ! config('app.debug')],
+            ['Cron running (last run '.(($t = \Illuminate\Support\Facades\Cache::get('pwc_cron_at')) ? \Illuminate\Support\Carbon::parse($t)->diffForHumans() : 'never').')', $t && \Illuminate\Support\Carbon::parse($t)->gt(now()->subMinutes(10))],
+        ];
+        return view('admin.system', ['pending' => $pending, 'total' => count($files), 'error' => $error, 'checks' => $checks]);
+    }
+
     public function runUpdates()
     {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        try { \Illuminate\Support\Facades\Artisan::call('optimize:clear'); } catch (\Throwable) {}
-        return back()->with('success', 'Database updated ✅');
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            $out = trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Update failed: '.$e->getMessage());
+        }
+        try { \Illuminate\Support\Facades\Artisan::call('view:clear'); \Illuminate\Support\Facades\Artisan::call('config:clear'); \Illuminate\Support\Facades\Artisan::call('route:clear'); } catch (\Throwable) {}
+        return back()->with('success', 'Database updated ✅')->with('migrate_output', $out);
     }
 }
