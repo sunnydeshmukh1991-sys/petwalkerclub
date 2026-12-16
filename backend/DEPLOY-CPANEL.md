@@ -61,10 +61,12 @@ Then add your **Areas**, check the **Pet types**, and (optional) set **Price sur
 - [ ] `APP_DEBUG=false`
 
 ## Updating later (site already live)
-1. Take a backup in cPanel (File Manager → compress `petwalkerclub/`, and phpMyAdmin → Export).
-2. Upload **`petwalkerclub-update.zip`** (not the full zip) to your home folder and **Extract** it, overwriting files. It has no `.env` and no `storage/`, so your settings, keys and uploads stay safe.
-3. If you used Option B (files in `public_html`), also copy the new `petwalkerclub/public/build/` folder into `public_html/build/`.
-4. Log in to **Admin**. If a red **"database update pending"** bar shows, press **Run updates now**.
+1. Backup first: File Manager → compress your site folder, and phpMyAdmin → Export.
+2. Open **your site's Laravel folder**: the folder that contains `artisan`, `.env`, `app/`, `vendor/` (e.g. `petwalkerclub/`, or `public_html/` if you put Laravel there).
+3. Upload **`petwalkerclub-update.zip`** into that folder and **Extract** there (overwrite). The zip has no top folder, no `.env` and no `storage/`, so keys and uploads stay safe.
+4. Don't copy any other folder. (Only for Option B, where `public/` contents were moved into `public_html`: copy `public/build/` to `public_html/build/`.)
+5. Log in to **Admin** → press **Run updates now** on the red bar.
+6. No bar? Add a one-time cron (every minute): `/usr/local/bin/php /home/CPANEL_USER/YOUR_LARAVEL_FOLDER/artisan migrate --force`, wait 2 minutes, then delete it.
 
 ## Troubleshooting
 - **500 error:** check `petwalkerclub/storage/logs/laravel.log`. Usually a wrong DB password or a missing PHP extension.
