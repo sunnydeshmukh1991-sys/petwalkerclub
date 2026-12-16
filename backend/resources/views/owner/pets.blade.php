@@ -11,6 +11,7 @@
                         <div>
                             <h2 class="text-2xl font-bold">{{ $p->name }}</h2>
                             <p class="muted">{{ $p->petType->name }}{{ $p->breed ? ' · '.$p->breed : '' }}</p>
+                            @if($p->hasVaccine())<span class="chip text-xs! py-0.5! mt-1">💉 Vaccinated</span>@else<a href="{{ route('owner.pets.edit', $p) }}" class="chip text-xs! py-0.5! mt-1 bg-coral! text-white!">⚠️ Upload vaccine certificate</a>@endif
                             <div class="flex gap-1 mt-1"><span class="pill">{{ ucfirst($p->size) }}</span>@if($p->age !== null)<span class="pill">{{ $p->age }} yr</span>@endif</div>
                         </div>
                     </div>

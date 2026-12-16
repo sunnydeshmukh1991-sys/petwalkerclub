@@ -24,6 +24,7 @@ class PlatformTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('local');
         $this->seed(DemoSeeder::class);
         Setting::put('cashfree_app_id', 'TEST_APP', true);
         Setting::put('cashfree_secret_key', 'TEST_SECRET', true);
@@ -289,5 +290,54 @@ class PlatformTest extends TestCase
             'areas' => [Area::first()->id], 'pet_types' => [PetType::first()->id], 'id_type' => 'pan', 'id_number' => 'ABCDE1234F',
             'avatar' => UploadedFile::fake()->image('a.jpg'), 'id_front' => UploadedFile::fake()->image('f.jpg'), 'selfie' => UploadedFile::fake()->image('s.jpg'),
         ], $h)->assertOk()->assertJsonPath('result', 'submitted')->assertJsonPath('profile.kyc_status', 'pending');
+    }
+
+    public function test_vaccine_certificate_is_mandatory_for_pets(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $owner = $this->owner();
+        $dog = PetType::first()->id;
+        $this->actingAs($owner);
+
+        // Web: no certificate -> rejected
+        $this->post(route('owner.pets.store'), ['name' => 'Kiwi', 'pet_type_id' => $dog, 'size' => 'small'])->assertSessionHasErrors('vaccine_certificate');
+        $this->post(route('owner.pets.store'), ['name' => 'Kiwi', 'pet_type_id' => $dog, 'size' => 'small', 'vaccine_certificate' => UploadedFile::fake()->create('v.exe', 10)])->assertSessionHasErrors('vaccine_certificate');
+        // Web: with certificate -> saved privately
+        $this->post(route('owner.pets.store'), ['name' => 'Kiwi', 'pet_type_id' => $dog, 'size' => 'small', 'vaccine_certificate' => UploadedFile::fake()->create('v.pdf', 100, 'application/pdf')])->assertRedirect(route('owner.pets'));
+        $kiwi = $owner->pets()->where('name', 'Kiwi')->first();
+        $this->assertTrue($kiwi->hasVaccine());
+        $this->assertStringStartsWith('vaccines/', $kiwi->vaccine_certificate);
+        // Editing without re-uploading is fine
+        $this->post(route('owner.pets.update', $kiwi), ['name' => 'Kiwi 2', 'pet_type_id' => $dog, 'size' => 'small'])->assertRedirect(route('owner.pets'));
+        $this->get(route('owner.pets.vaccine', $kiwi))->assertOk();
+        $this->get(route('owner.pets.edit', $kiwi))->assertOk()->assertSee('Certificate uploaded');
+
+        // Older pet without certificate cannot be booked
+        $old = $owner->pets()->create(['name' => 'Old', 'pet_type_id' => $dog, 'size' => 'large']);
+        $this->postJson('/app/book', ['pet_id' => $old->id, 'area_id' => Area::first()->id, 'type' => 'instant', 'hours' => 2, 'address' => '12 Park Lane'])->assertStatus(422)->assertJsonFragment(['message' => "Please upload Old's vaccination certificate before booking (Pets → Edit)."]);
+        $this->get('/app/pets')->assertOk()->assertSee('Upload vaccine certificate');
+
+        // API
+        $this->app['auth']->forgetGuards();
+        $token = $owner->createToken('t')->plainTextToken;
+        $h = ['Authorization' => 'Bearer '.$token];
+        $this->postJson('/api/v1/owner/pets', ['name' => 'Momo', 'pet_type_id' => $dog, 'size' => 'small'], $h)->assertStatus(422)->assertJsonValidationErrors('vaccine_certificate');
+        $this->post('/api/v1/owner/pets', ['name' => 'Momo', 'pet_type_id' => $dog, 'size' => 'small', 'vaccine_certificate' => UploadedFile::fake()->image('v.jpg')], $h + ['Accept' => 'application/json'])->assertOk()->assertJsonPath('pet.has_vaccine_certificate', true);
+
+        // Admin can view it; another owner cannot
+        $this->app['auth']->forgetGuards();
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin)->get(route('admin.pets.vaccine', $kiwi))->assertOk();
+        $this->get(route('admin.owners.show', $owner))->assertOk()->assertSee('Vaccine cert');
+        $this->get('/admin')->assertOk()->assertDontSee('database update');
+        $this->post(route('admin.system.update'))->assertRedirect();
+    }
+
+    public function test_cashfree_amount_is_sent_with_two_decimals(): void
+    {
+        ini_set('serialize_precision', '17'); // what some shared hosts ship
+        $this->assertSame('{"a":116.82}', json_encode(['a' => \App\Services\Cashfree::amount(116.82)]));
+        $this->assertSame(116.8, \App\Services\Cashfree::amount('116.8000001'));
     }
 }

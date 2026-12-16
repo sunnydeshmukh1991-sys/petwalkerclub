@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Keep JSON money values clean (116.82, not 116.81999999999999) on hosts with an old php.ini.
+        ini_set('serialize_precision', '-1');
     }
 }

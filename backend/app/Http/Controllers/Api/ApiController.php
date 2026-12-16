@@ -35,7 +35,7 @@ class ApiController extends Controller
 
     public static function pet(Pet $p): array
     {
-        return ['id' => $p->id, 'name' => $p->name, 'pet_type_id' => $p->pet_type_id, 'type' => $p->petType?->name, 'emoji' => $p->petType?->emoji, 'breed' => $p->breed, 'size' => $p->size, 'age' => $p->age, 'notes' => $p->notes, 'photo' => $p->photoUrl()];
+        return ['id' => $p->id, 'name' => $p->name, 'pet_type_id' => $p->pet_type_id, 'type' => $p->petType?->name, 'emoji' => $p->petType?->emoji, 'breed' => $p->breed, 'size' => $p->size, 'age' => $p->age, 'notes' => $p->notes, 'photo' => $p->photoUrl(), 'has_vaccine_certificate' => $p->hasVaccine(), 'vaccine_uploaded_at' => $p->vaccine_uploaded_at?->toIso8601String()];
     }
 
     public static function booking(Booking $b, User $viewer): array
@@ -145,12 +145,14 @@ class ApiController extends Controller
     public function savePet(Request $request, ?Pet $pet = null)
     {
         if ($pet?->exists) abort_unless($pet->owner_id === $request->user()->id, 404);
-        $d = $request->validate(['name' => 'required|string|max:50', 'pet_type_id' => 'required|exists:pet_types,id', 'breed' => 'nullable|string|max:60', 'size' => 'required|in:small,medium,large', 'age' => 'nullable|integer|min:0|max:40', 'notes' => 'nullable|string|max:1000', 'photo' => 'nullable|image|max:4096']);
+        $d = $request->validate(['name' => 'required|string|max:50', 'pet_type_id' => 'required|exists:pet_types,id', 'breed' => 'nullable|string|max:60', 'size' => 'required|in:small,medium,large', 'age' => 'nullable|integer|min:0|max:40', 'notes' => 'nullable|string|max:1000', 'photo' => 'nullable|image|max:4096', 'vaccine_certificate' => ($pet?->hasVaccine() ? 'nullable|' : 'required|').Pet::VACCINE_RULE], ['vaccine_certificate.required' => 'Please upload your pet\'s vaccination certificate.', 'vaccine_certificate.mimes' => 'Vaccination certificate must be a photo or a PDF.', 'vaccine_certificate.max' => 'Vaccination certificate must be under 6 MB.']);
+        unset($d['vaccine_certificate']);
         if ($request->hasFile('photo')) {
             if ($pet?->photo) Storage::disk('public')->delete($pet->photo);
             $d['photo'] = $request->file('photo')->store('pets', 'public');
         }
         $pet = $pet?->exists ? tap($pet)->update($d) : $request->user()->pets()->create($d);
+        if ($request->hasFile('vaccine_certificate')) $pet->storeVaccine($request->file('vaccine_certificate'));
         return response()->json(['pet' => self::pet($pet->load('petType'))]);
     }
 

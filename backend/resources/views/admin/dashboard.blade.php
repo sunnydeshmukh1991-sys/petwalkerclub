@@ -1,4 +1,8 @@
 <x-layouts.admin title="Dashboard">
+    @php($pending = \App\Http\Controllers\Admin\SettingsController::pendingMigrations())
+    @if($pending)
+        <form method="POST" action="{{ route('admin.system.update') }}" class="card-flat bg-coral! text-white p-4 mb-5 flex flex-wrap items-center gap-3">@csrf<span class="text-2xl">🛠️</span><b class="flex-1">New version uploaded: {{ count($pending) }} database update{{ count($pending) > 1 ? 's' : '' }} pending</b><button class="btn btn-white btn-sm">Run updates now</button></form>
+    @endif
     @if($kpi['kyc_pending'])
         <a href="{{ route('admin.walkers', ['kyc' => 'pending']) }}" class="card-flat bg-sun! text-ink p-4 mb-5 flex items-center gap-3 card-hover"><span class="text-2xl">🪪</span><b class="flex-1">{{ $kpi['kyc_pending'] }} walker KYC{{ $kpi['kyc_pending'] > 1 ? 's' : '' }} waiting for review</b>→</a>
     @endif

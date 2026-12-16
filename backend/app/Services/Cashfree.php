@@ -37,13 +37,24 @@ class Cashfree
         ]);
     }
 
+    /**
+     * Cashfree rejects amounts with more than 2 decimals. Some hosts ship php.ini with
+     * serialize_precision=17, which makes json_encode(116.82) send 116.81999999999999.
+     */
+    public static function amount($value): float
+    {
+        ini_set('serialize_precision', '-1');
+        return (float) number_format((float) $value, 2, '.', '');
+    }
+
     public static function createOrder(Booking $booking, string $returnUrl): Payment
     {
+        if ((float) $booking->total < 1) throw new RuntimeException('Booking amount must be at least ₹1. Please contact support.');
         $orderId = 'PWC_'.$booking->code.'_'.Str::upper(Str::random(5));
         $owner = $booking->owner;
         $body = [
             'order_id' => $orderId,
-            'order_amount' => round($booking->total, 2),
+            'order_amount' => self::amount($booking->total),
             'order_currency' => 'INR',
             'customer_details' => [
                 'customer_id' => 'user_'.$owner->id,
@@ -94,7 +105,7 @@ class Cashfree
         if ($amount <= 0) return null;
         $refundId = 'RF_'.$payment->id.'_'.Str::upper(Str::random(5));
         $res = self::http()->post(self::base().'/orders/'.$payment->order_id.'/refunds', [
-            'refund_amount' => round($amount, 2),
+            'refund_amount' => self::amount($amount),
             'refund_id' => $refundId,
             'refund_note' => Str::limit($note, 90, ''),
         ]);

@@ -67,6 +67,11 @@ class UserController extends Controller
         return response()->file(Storage::disk('local')->path($path), ['Cache-Control' => 'private, no-store']);
     }
 
+    public function petVaccine(\App\Models\Pet $pet)
+    {
+        return \App\Http\Controllers\Owner\OwnerController::sendVaccine($pet);
+    }
+
     public function kyc(Request $request, User $user)
     {
         $d = $request->validate(['decision' => 'required|in:approved,rejected', 'note' => 'required_if:decision,rejected|nullable|string|max:255']);

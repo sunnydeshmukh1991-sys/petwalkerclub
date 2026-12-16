@@ -70,7 +70,13 @@ class OwnerController extends Controller
             'age' => 'nullable|integer|min:0|max:40',
             'notes' => 'nullable|string|max:1000',
             'photo' => 'nullable|image|max:4096',
+            'vaccine_certificate' => ($pet?->hasVaccine() ? 'nullable|' : 'required|').Pet::VACCINE_RULE,
+        ], [
+            'vaccine_certificate.required' => 'Please upload your pet\'s vaccination certificate.',
+            'vaccine_certificate.mimes' => 'Vaccination certificate must be a photo (JPG/PNG/WEBP) or a PDF.',
+            'vaccine_certificate.max' => 'Vaccination certificate must be under 6 MB.',
         ]);
+        unset($data['vaccine_certificate']);
         if ($request->hasFile('photo')) {
             if ($pet?->photo) Storage::disk('public')->delete($pet->photo);
             $data['photo'] = $request->file('photo')->store('pets', 'public');
@@ -78,8 +84,9 @@ class OwnerController extends Controller
         if ($pet?->exists) {
             $pet->update($data);
         } else {
-            $request->user()->pets()->create($data);
+            $pet = $request->user()->pets()->create($data);
         }
+        if ($request->hasFile('vaccine_certificate')) $pet->storeVaccine($request->file('vaccine_certificate'));
         return redirect()->route('owner.pets')->with('success', 'Pet saved 🐾');
     }
 
@@ -91,7 +98,20 @@ class OwnerController extends Controller
             return back()->with('error', 'Pets with past bookings are kept for your history.');
         }
         if ($pet->photo) Storage::disk('public')->delete($pet->photo);
+        if ($pet->vaccine_certificate) Storage::disk('local')->delete($pet->vaccine_certificate);
         $pet->delete();
         return back()->with('success', 'Pet removed.');
+    }
+
+    public function vaccine(Request $request, Pet $pet)
+    {
+        abort_unless($pet->owner_id === $request->user()->id, 404);
+        return self::sendVaccine($pet);
+    }
+
+    public static function sendVaccine(Pet $pet)
+    {
+        abort_unless($pet->vaccine_certificate && Storage::disk('local')->exists($pet->vaccine_certificate), 404);
+        return response()->file(Storage::disk('local')->path($pet->vaccine_certificate), ['Cache-Control' => 'private, no-store']);
     }
 }

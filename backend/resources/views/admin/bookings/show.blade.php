@@ -7,7 +7,7 @@
                     <div><p class="muted">Start</p><b>{{ local_time($b->start_at) }} · {{ $b->hours }}h</b></div>
                     <div><p class="muted">Created</p><b>{{ local_time($b->created_at) }}</b></div>
                     <div><p class="muted">Area</p><b>{{ $b->area->label() }}</b></div>
-                    <div><p class="muted">Pet</p><b>{{ $b->petType->emoji }} {{ $b->pet->name }} ({{ $b->pet->breed ?: $b->petType->name }}, {{ $b->pet->size }})</b></div>
+                    <div><p class="muted">Pet</p><b>{{ $b->petType->emoji }} {{ $b->pet->name }} ({{ $b->pet->breed ?: $b->petType->name }}, {{ $b->pet->size }})</b> @if($b->pet->hasVaccine())<a class="underline font-bold text-sm block" target="_blank" href="{{ route('admin.pets.vaccine', $b->pet) }}">💉 View vaccine certificate</a>@else<span class="text-sm font-bold text-coral block">No vaccine certificate</span>@endif</div>
                     <div class="sm:col-span-2"><p class="muted">Address</p><b>{{ $b->address }}</b>@if($b->lat) <a class="underline" target="_blank" rel="noopener" href="https://maps.google.com/?q={{ $b->lat }},{{ $b->lng }}">map</a>@endif</div>
                     @if($b->instructions)<div class="sm:col-span-2"><p class="muted">Instructions</p><p>{{ $b->instructions }}</p></div>@endif
                     <div><p class="muted">Start OTP</p><b class="font-display tracking-widest">{{ $b->start_otp }}</b></div>

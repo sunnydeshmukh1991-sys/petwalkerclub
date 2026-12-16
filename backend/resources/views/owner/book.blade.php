@@ -13,7 +13,7 @@
                         <button type="button" @click="f.pet_id = {{ $p->id }}; refresh()" class="shrink-0 card-flat p-3 w-28 text-center transition"
                                 :class="f.pet_id === {{ $p->id }} ? 'bg-ink! text-[var(--bg)] -translate-y-1' : 'hover:-translate-y-1'">
                             <span class="avatar size-14 mx-auto bg-sun! text-2xl">@if($p->photoUrl())<img src="{{ $p->photoUrl() }}" alt="">@else{{ $p->petType->emoji }}@endif</span>
-                            <b class="block mt-1 font-display truncate">{{ $p->name }}</b><span class="text-xs opacity-75">{{ $p->petType->name }}</span>
+                            <b class="block mt-1 font-display truncate">{{ $p->name }}</b><span class="text-xs opacity-75">{{ $p->petType->name }}</span>@unless($p->hasVaccine())<span class="block text-[10px] font-bold text-coral">⚠️ Vaccine cert</span>@endunless
                         </button>
                     @endforeach
                     <a href="{{ route('owner.pets.create') }}" class="shrink-0 card-flat p-3 w-28 grid place-items-center text-center border-dashed! hover:-translate-y-1 transition"><span class="text-3xl">＋</span><span class="text-xs font-bold">Add pet</span></a>

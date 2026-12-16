@@ -22,7 +22,7 @@ export default function Pets() {
               <View style={{ flex: 1, gap: 2 }}>
                 <T h={2}>{p.name}</T>
                 <T muted>{p.type}{p.breed ? ' · ' + p.breed : ''}</T>
-                <Row style={{ gap: 6 }}><Pill label={p.size} />{p.age != null ? <Pill label={`${p.age} yr`} /> : null}</Row>
+                <Row style={{ gap: 6 }}><Pill label={p.size} />{p.age != null ? <Pill label={`${p.age} yr`} /> : null}{p.has_vaccine_certificate ? <Pill label="💉 Vaccinated" color={C.mint} text={C.white} /> : <Pill label="⚠️ Upload vaccine cert" color={C.coral} text={C.white} />}</Row>
               </View>
             </Row>
             <Row style={{ marginTop: 12 }}>

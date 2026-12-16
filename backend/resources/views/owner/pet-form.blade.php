@@ -31,6 +31,19 @@
                 <div><label class="label" for="breed">Breed</label><input id="breed" name="breed" class="input" value="{{ old('breed', $pet->breed) }}" maxlength="60" placeholder="Indie, Labrador…"></div>
                 <div><label class="label" for="age">Age (years)</label><input id="age" name="age" type="number" min="0" max="40" class="input" value="{{ old('age', $pet->age) }}"></div>
             </div>
+            <div x-data="{ vac: '' }">
+                <label class="label" for="vaccine_certificate">Vaccination certificate <span class="text-coral">*</span></label>
+                <label for="vaccine_certificate" class="card-flat border-dashed! p-4 flex items-center gap-3 cursor-pointer hover:-translate-y-0.5 transition">
+                    <span class="text-3xl">💉</span>
+                    <span class="flex-1 min-w-0">
+                        <b class="font-display block truncate" x-text="vac || '{{ $pet->vaccine_certificate ? 'Certificate uploaded ✅ (tap to replace)' : 'Upload photo or PDF' }}'"></b>
+                        <span class="text-xs muted">Required for every pet · JPG, PNG, WEBP or PDF · max 6 MB</span>
+                    </span>
+                    @if($pet->vaccine_certificate)<a href="{{ route('owner.pets.vaccine', $pet) }}" target="_blank" class="btn btn-white btn-sm" @click.stop>View</a>@endif
+                </label>
+                <input id="vaccine_certificate" type="file" name="vaccine_certificate" accept="image/*,application/pdf" class="sr-only" @change="vac = $event.target.files[0]?.name || ''" {{ $pet->vaccine_certificate ? '' : 'required' }}>
+                @error('vaccine_certificate')<p class="text-sm font-bold text-coral mt-1">{{ $message }}</p>@enderror
+            </div>
             <div><label class="label" for="notes">Notes for walker</label><textarea id="notes" name="notes" class="input" maxlength="1000" placeholder="Pulls on leash, scared of bikes, loves treats…">{{ old('notes', $pet->notes) }}</textarea></div>
             <button class="btn w-full">Save pet</button>
         </form>

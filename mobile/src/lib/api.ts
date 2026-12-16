@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 
-export const API_URL: string = ((Constants.expoConfig?.extra as any)?.apiUrl || 'https://petwalkerclub.com').replace(/\/$/, '');
+export const API_URL: string = ((Constants.expoConfig?.extra as any)?.apiUrl || 'https://yourdomain.com').replace(/\/$/, '');
 const TOKEN_KEY = 'pwc_token';
 
 let token: string | null = null;
@@ -71,7 +71,7 @@ export const money = (v: number | string, cur = '₹') => {
 };
 
 export type User = { id: number; name: string; initials: string; avatar: string | null; rating: number; reviews: number; role: 'owner' | 'walker'; phone?: string; email?: string | null; raw_name?: string | null };
-export type Pet = { id: number; name: string; pet_type_id: number; type: string; emoji: string; breed: string | null; size: 'small' | 'medium' | 'large'; age: number | null; notes: string | null; photo: string | null };
+export type Pet = { id: number; name: string; pet_type_id: number; type: string; emoji: string; breed: string | null; size: 'small' | 'medium' | 'large'; age: number | null; notes: string | null; photo: string | null; has_vaccine_certificate?: boolean; vaccine_uploaded_at?: string | null };
 export type Booking = {
   code: string; type: 'instant' | 'scheduled'; status: string; status_label: string; payment_status: string;
   start_at: string; start_label: string; hours: number; area: string; pet: Pet; address: string | null; lat: number | null; lng: number | null;

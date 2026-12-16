@@ -44,6 +44,7 @@ class BookingService
     public static function create(User $owner, array $in): Booking
     {
         $pet = Pet::where('owner_id', $owner->id)->findOrFail($in['pet_id']);
+        if (! $pet->hasVaccine()) throw new RuntimeException("Please upload {$pet->name}'s vaccination certificate before booking (Pets → Edit).");
         $area = Area::active()->findOrFail($in['area_id']);
         $type = PetType::findOrFail($pet->pet_type_id);
         $instant = $in['type'] === 'instant';

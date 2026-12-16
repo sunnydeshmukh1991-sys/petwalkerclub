@@ -58,6 +58,7 @@ Route::middleware('role:owner')->prefix('app')->name('owner.')->group(function (
     Route::get('/pets/{pet}/edit', [OwnerController::class, 'editPet'])->name('pets.edit');
     Route::post('/pets/{pet}', [OwnerController::class, 'savePet'])->name('pets.update');
     Route::delete('/pets/{pet}', [OwnerController::class, 'deletePet'])->name('pets.delete');
+    Route::get('/pets/{pet}/vaccine', [OwnerController::class, 'vaccine'])->name('pets.vaccine');
 
     Route::get('/book', [BookingController::class, 'create'])->name('book');
     Route::post('/book/quote', [BookingController::class, 'quote'])->name('book.quote');
@@ -102,6 +103,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/owners/{user}', [Admin\UserController::class, 'showOwner'])->name('owners.show');
     Route::get('/walkers', [Admin\UserController::class, 'walkers'])->name('walkers');
     Route::get('/walkers/{user}', [Admin\UserController::class, 'showWalker'])->name('walkers.show');
+    Route::get('/pets/{pet}/vaccine', [Admin\UserController::class, 'petVaccine'])->name('pets.vaccine');
     Route::get('/walkers/{user}/doc/{doc}', [Admin\UserController::class, 'kycDoc'])->name('walkers.doc');
     Route::post('/walkers/{user}/kyc', [Admin\UserController::class, 'kyc'])->name('walkers.kyc');
     Route::post('/users/{user}/ban', [Admin\UserController::class, 'ban'])->name('users.ban');
@@ -120,6 +122,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports');
     Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
+    Route::post('/system/update', [Admin\SettingsController::class, 'runUpdates'])->name('system.update');
     Route::get('/settings/{group?}', [Admin\SettingsController::class, 'edit'])->name('settings');
     Route::post('/settings/{group}', [Admin\SettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/{group}/test', [Admin\SettingsController::class, 'test'])->name('settings.test');

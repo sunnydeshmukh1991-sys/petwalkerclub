@@ -102,4 +102,24 @@ class SettingsController extends Controller
         User::create($d + ['role' => 'admin']);
         return back()->with('success', 'Admin added.');
     }
+
+    /** Migrations not yet applied (after uploading a newer version of the site). */
+    public static function pendingMigrations(): array
+    {
+        try {
+            $m = app('migrator');
+            if (! $m->repositoryExists()) return [];
+            $files = array_keys($m->getMigrationFiles(database_path('migrations')));
+            return array_values(array_diff($files, $m->getRepository()->getRan()));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function runUpdates()
+    {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        try { \Illuminate\Support\Facades\Artisan::call('optimize:clear'); } catch (\Throwable) {}
+        return back()->with('success', 'Database updated ✅');
+    }
 }
