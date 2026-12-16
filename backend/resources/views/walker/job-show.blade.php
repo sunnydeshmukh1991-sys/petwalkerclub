@@ -24,7 +24,7 @@
                     <form method="POST" action="{{ route('walker.jobs.action', [$b, 'decline']) }}">@csrf<button class="btn btn-white">Decline</button></form>
                 </div>
             @elseif($b->status === 'accepted')
-                <form method="POST" action="{{ route('walker.jobs.action', [$b, 'start']) }}" class="card p-5 md:p-6 space-y-3">
+                <form method="POST" action="{{ route('walker.jobs.action', [$b, 'start']) }}" class="card p-5 md:p-6 space-y-3" x-data x-init="shareLocation('{{ route('walker.location') }}', 10)">
                     @csrf
                     <h2 class="text-2xl font-bold">Start the walk 🔐</h2>
                     <p class="muted">Ask {{ $b->owner->displayName() }} for the 4-digit OTP when you pick up {{ $b->pet->name }}.</p>
@@ -33,11 +33,13 @@
                 </form>
                 <form method="POST" action="{{ route('walker.jobs.action', [$b, 'release']) }}" class="text-center" onsubmit="return confirm('Release this walk? It goes back to other walkers.')">@csrf<button class="underline muted text-sm">Can't make it? Release walk</button></form>
             @elseif($b->status === 'ongoing')
-                <div class="card bg-lilac! text-ink p-6 text-center" x-data="{ s: {{ now()->diffInSeconds($b->started_at, true) }}, w: null }"
-                     x-init="setInterval(() => s++, 1000); if (navigator.geolocation) w = navigator.geolocation.watchPosition(p => api('{{ route('walker.location') }}', { method: 'POST', body: { lat: p.coords.latitude, lng: p.coords.longitude } }).catch(()=>{}), () => {}, { enableHighAccuracy: true })">
+                <div class="card bg-lilac! text-ink p-6 text-center" x-data="{ s: {{ (int) now()->diffInSeconds($b->started_at, true) }}, gps: 'starting' }"
+                     x-init="setInterval(() => s++, 1000); shareLocation('{{ route('walker.location') }}', 5, (st) => gps = st)">
                     <p class="font-display font-bold">Walk in progress 🦮</p>
                     <b class="font-display text-6xl tabular-nums" x-text="[Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(n => String(n).padStart(2,'0')).join(':')"></b>
-                    <p class="text-sm">of {{ $b->hours }}h · sharing live location</p>
+                    <p class="text-sm">of {{ $b->hours }}h</p>
+                    <p class="text-sm font-bold mt-1" x-text="{ ok: '🟢 Sharing live location with the pet parent', starting: '📡 Getting your GPS…', retry: '🟡 Weak internet, retrying…', denied: '🔴 Location blocked. Allow location for this site.', error: '🟡 Looking for GPS signal…', unsupported: '🔴 This browser cannot share location' }[gps]"></p>
+                    <p class="text-xs opacity-75">Keep this screen open during the walk. For screen-off tracking use the Android app.</p>
                     <form method="POST" action="{{ route('walker.jobs.action', [$b, 'complete']) }}" class="mt-4">@csrf<button class="btn btn-ink w-full text-lg">Finish walk ✅</button></form>
                 </div>
             @endif

@@ -89,4 +89,31 @@ window.loadMaps = (key) => new Promise((resolve, reject) => {
     document.head.appendChild(s);
 });
 
+/**
+ * Walker GPS sharing: watches the position, buffers fixes and sends them in one
+ * request every `every` seconds (cheap for shared hosting). Returns a stop function.
+ */
+window.shareLocation = (url, every = 5, onState = () => {}) => {
+    if (!navigator.geolocation) { onState('unsupported'); return () => {}; }
+    let buf = [], lock = null, sending = false;
+    const flush = async () => {
+        if (!buf.length || sending) return;
+        const points = buf.splice(0, 200); sending = true;
+        try { await api(url, { method: 'POST', body: { points } }); onState('ok'); }
+        catch (e) { buf = points.concat(buf).slice(-500); onState('retry'); }
+        sending = false;
+    };
+    const id = navigator.geolocation.watchPosition(
+        (p) => buf.push({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy || 0), at: p.timestamp || Date.now() }),
+        (e) => onState(e.code === 1 ? 'denied' : 'error'),
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 },
+    );
+    const t = setInterval(flush, every * 1000);
+    const wake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch (e) {} };
+    wake();
+    const vis = () => { if (!document.hidden) { wake(); flush(); } };
+    document.addEventListener('visibilitychange', vis);
+    return () => { navigator.geolocation.clearWatch(id); clearInterval(t); flush(); lock?.release?.(); document.removeEventListener('visibilitychange', vis); };
+};
+
 Alpine.start();

@@ -5,6 +5,7 @@ import { Avatar, Button, Card, Input, Loading, Pill, Row, Screen, Stars, T, s } 
 import { api, Booking, money } from '../../../lib/api';
 import { C, F } from '../../../lib/theme';
 import { useWalkerLocation } from '../../../lib/useWalkerLocation';
+import { startWalkTracking, stopWalkTracking } from '../../../lib/walkTracking';
 
 export default function Job() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -21,7 +22,15 @@ export default function Job() {
     catch (e: any) { Alert.alert('Not available', e.message); router.back(); }
   };
   useFocusEffect(useCallback(() => { load(); }, [code]));
-  useWalkerLocation(b?.status === 'ongoing' || b?.status === 'accepted');
+  const [gps, setGps] = useState<'background' | 'foreground' | 'denied' | null>(null);
+  const ongoing = b?.status === 'ongoing' && !isOpen;
+  // On the way: share every 10 s while the app is open. During the walk: every 5 s, also with screen off.
+  useWalkerLocation((b?.status === 'accepted' && !isOpen) || (ongoing && gps !== 'background'), ongoing ? 5 : 10);
+  useEffect(() => {
+    if (!b) return;
+    if (ongoing) startWalkTracking().then(setGps).catch(() => setGps('foreground'));
+    else if (b.status !== 'accepted') { stopWalkTracking(); setGps(null); }
+  }, [b?.status, isOpen]);
   useEffect(() => {
     if (b?.status !== 'ongoing') return;
     const start = new Date(b.started_at ?? Date.now()).getTime();
@@ -37,6 +46,7 @@ export default function Job() {
     try {
       const r = await api(`/walker/jobs/${code}/${action}`, { method: 'POST', body });
       if (action === 'decline' || action === 'release') { router.back(); return; }
+      if (action === 'complete') stopWalkTracking();
       setB(r.booking); setIsOpen(false);
       if (action === 'accept') Alert.alert('Walk accepted! 🎉');
       if (action === 'complete') Alert.alert('Walk completed 🏆', 'Great job! Rate the pet parent below.');
@@ -110,7 +120,9 @@ export default function Job() {
         <Card color={C.lilac} style={{ alignItems: 'center', gap: 6 }}>
           <T h={3}>Walk in progress 🦮</T>
           <Text style={{ fontFamily: F.display, fontSize: 52, color: C.ink }}>{hhmmss}</Text>
-          <T style={{ fontSize: 13 }}>of {b.hours}h · sharing live location</T>
+          <T style={{ fontSize: 13 }}>of {b.hours}h</T>
+          <T bold style={{ fontSize: 13, textAlign: 'center' }}>{gps === 'background' ? '🟢 Sharing live location (works with screen off)' : gps === 'foreground' ? '🟡 Sharing while the app is open. Allow location "All the time" for screen-off tracking.' : gps === 'denied' ? '🔴 Location is off. Turn it on so the pet parent can track the walk.' : '📡 Starting GPS…'}</T>
+          {gps === 'foreground' || gps === 'denied' ? <Button title="Open settings" kind="white" small onPress={() => Linking.openSettings()} /> : null}
           <Button title="Finish walk ✅" kind="ink" style={{ alignSelf: 'stretch', marginTop: 6 }} loading={busy === 'complete'} onPress={() => act('complete')} />
         </Card>
       ) : null}

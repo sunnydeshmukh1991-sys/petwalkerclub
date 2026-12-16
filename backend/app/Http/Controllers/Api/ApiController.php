@@ -54,6 +54,7 @@ class ApiController extends Controller
             'start_otp' => $isOwner ? $b->start_otp : null,
             'owner' => self::user($b->owner) + ($isWalker && $b->isActive() ? ['phone' => $b->owner->phone] : []),
             'walker' => $b->walker ? self::user($b->walker) + (($isOwner && $b->isActive()) ? ['phone' => $b->walker->phone, 'lat' => $wp?->lat, 'lng' => $wp?->lng, 'location_at' => $wp?->location_at?->toIso8601String()] : []) : null,
+            'distance_km' => round(($b->distance_m ?? 0) / 1000, 2),
             'can_cancel' => $isOwner && $b->canCancel(),
             'can_rate' => $b->canRate($viewer),
             'started_at' => $b->started_at?->toIso8601String(), 'completed_at' => $b->completed_at?->toIso8601String(),
@@ -209,6 +210,11 @@ class ApiController extends Controller
         return response()->json(['booking' => self::booking($this->ownerBooking($request, $code), $request->user())]);
     }
 
+    public function ownerLive(Request $request, string $code)
+    {
+        return response()->json(\App\Services\LiveTracking::payload($this->ownerBooking($request, $code), (int) $request->query('after', 0)));
+    }
+
     public function pay(Request $request, string $code)
     {
         $b = $this->ownerBooking($request, $code);
@@ -312,9 +318,9 @@ class ApiController extends Controller
 
     public function location(Request $request)
     {
-        $d = $request->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180']);
-        $request->user()->walkerProfile->update($d + ['location_at' => now()]);
-        return response()->json(['ok' => true]);
+        $d = $request->validate(\App\Services\LiveTracking::rules());
+        $stored = \App\Services\LiveTracking::record($request->user(), $d);
+        return response()->json(['ok' => true, 'stored' => $stored, 'tracking' => $request->user()->walkerBookings()->where('status', 'ongoing')->exists()]);
     }
 
     public function requests(Request $request)

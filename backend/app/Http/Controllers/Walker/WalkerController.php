@@ -125,9 +125,9 @@ class WalkerController extends Controller
 
     public function location(Request $request)
     {
-        $d = $request->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180']);
-        $request->user()->walkerProfile->update($d + ['location_at' => now()]);
-        return response()->json(['ok' => true]);
+        $d = $request->validate(\App\Services\LiveTracking::rules());
+        $stored = \App\Services\LiveTracking::record($request->user(), $d);
+        return response()->json(['ok' => true, 'stored' => $stored, 'tracking' => $request->user()->walkerBookings()->where('status', 'ongoing')->exists()]);
     }
 
     public function requests(Request $request)

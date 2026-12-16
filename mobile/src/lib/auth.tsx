@@ -1,3 +1,4 @@
+import { stopWalkTracking } from './walkTracking';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, Config, loadToken, saveToken, setUnauthorizedHandler, User } from './api';
 import { registerPush } from './push';
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     try { await api('/auth/logout', { method: 'POST' }); } catch {}
+    stopWalkTracking();
     await saveToken(null);
     setUser(null);
     setKyc(null);

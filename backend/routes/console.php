@@ -10,3 +10,5 @@ Artisan::command('bookings:expire', function () {
 
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+Schedule::call(fn () => \App\Services\LiveTracking::prune(90))->daily()->name('tracking:prune');

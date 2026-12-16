@@ -108,11 +108,7 @@ class BookingController extends Controller
     public function live(Request $request, Booking $booking)
     {
         $this->mine($request, $booking);
-        $p = $booking->walker?->walkerProfile;
-        return response()->json([
-            'status' => $booking->status, 'label' => $booking->statusLabel(),
-            'walker' => $booking->walker ? ['name' => $booking->walker->displayName(), 'lat' => $p?->lat, 'lng' => $p?->lng, 'at' => $p?->location_at?->diffForHumans()] : null,
-        ]);
+        return response()->json(\App\Services\LiveTracking::payload($booking, (int) $request->query('after', 0)));
     }
 
     public function pay(Request $request, Booking $booking)

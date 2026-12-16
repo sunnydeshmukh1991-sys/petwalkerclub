@@ -22,7 +22,7 @@ export default function BookingScreen() {
   useFocusEffect(useCallback(() => { load(); }, [code]));
   useEffect(() => {
     if (!b || !['searching', 'accepted', 'ongoing'].includes(b.status)) return;
-    const t = setInterval(load, 12000);
+    const t = setInterval(load, 20000);
     return () => clearInterval(t);
   }, [b?.status]);
 
@@ -87,9 +87,10 @@ export default function BookingScreen() {
         </Card>
       ) : null}
 
-      {['accepted', 'ongoing'].includes(b.status) && config?.maps_key ? (
-        <Card flat style={{ padding: 4, height: 280, overflow: 'hidden' }}>
-          <LiveMap apiKey={config.maps_key} home={b.lat && b.lng ? { lat: b.lat, lng: b.lng } : null} walker={b.walker?.lat ? { lat: Number(b.walker.lat), lng: Number(b.walker.lng) } : null} />
+      {config?.maps_key && (['accepted', 'ongoing'].includes(b.status) || (b.status === 'completed' && (b.distance_km ?? 0) > 0)) ? (
+        <Card flat style={{ padding: 4, height: 360, overflow: 'hidden' }}>
+          <LiveMap key={b.status} apiKey={config.maps_key} code={b.code} live={b.status !== 'completed'} onStatus={() => load()}
+            home={b.lat && b.lng ? { lat: Number(b.lat), lng: Number(b.lng) } : null} />
         </Card>
       ) : null}
 

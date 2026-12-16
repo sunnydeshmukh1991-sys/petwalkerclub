@@ -53,8 +53,26 @@
                 </div>
             @endif
 
-            @if(in_array($b->status, ['accepted', 'ongoing']) && $mapsKey)
-                <div class="card p-2"><div x-ref="map" class="h-72 rounded-[18px] overflow-hidden"></div><p class="text-xs muted p-2" x-text="seen ? 'Walker location updated ' + seen : 'Waiting for walker location…'"></p></div>
+            @php($showMap = $mapsKey && (in_array($b->status, ['accepted', 'ongoing']) || ($b->status === 'completed' && $b->distance_m > 0)))
+            @if($showMap)
+                <div class="card p-2">
+                    <div class="flex items-center gap-2 px-2 pt-1 pb-2">
+                        @if(in_array($b->status, ['accepted', 'ongoing']))
+                            <span class="relative flex size-3"><span class="absolute inline-flex h-full w-full rounded-full bg-coral opacity-75" :class="fresh && 'animate-ping'"></span><span class="relative inline-flex size-3 rounded-full" :class="fresh ? 'bg-coral' : 'bg-gray-400'"></span></span>
+                            <b class="font-display">{{ $b->status === 'ongoing' ? 'Live walk tracking' : 'Walker on the way' }}</b>
+                        @else
+                            <b class="font-display">🗺️ Walk route</b>
+                        @endif
+                        <span class="ml-auto chip text-xs! py-0.5!" x-show="km > 0" x-text="'👣 ' + km.toFixed(2) + ' km'"></span>
+                    </div>
+                    <div x-ref="map" class="h-80 rounded-[18px] overflow-hidden"></div>
+                    @if(in_array($b->status, ['accepted', 'ongoing']))
+                        <div class="flex items-center gap-2 p-2 text-xs muted">
+                            <span class="flex-1" x-text="seen ? 'Walker location updated ' + seen : 'Waiting for walker location…'"></span>
+                            <button type="button" class="underline font-bold" @click="follow = !follow" x-text="follow ? '📍 Following walker' : '📍 Follow walker'"></button>
+                        </div>
+                    @endif
+                </div>
             @endif
 
             @if($canRate)
@@ -113,28 +131,52 @@
     <script>
     function live() {
         return {
-            seen: null, map: null, mk: null, home: null,
+            seen: null, fresh: false, km: {{ round($b->distance_m / 1000, 2) }}, follow: true,
+            map: null, mk: null, line: null, lastId: 0, path: [], timer: null,
             start() {
-                const active = @js(in_array($b->status, ['searching', 'accepted', 'ongoing']));
-                if (!active) return;
-                @if(in_array($b->status, ['accepted', 'ongoing']) && $mapsKey)
+                const status = @js($b->status);
+                const active = ['searching', 'accepted', 'ongoing'].includes(status);
+                @if($showMap ?? false)
                 loadMaps(@js($mapsKey)).then(maps => {
                     const c = { lat: {{ $b->lat ?? (float) \App\Services\Settings::get('default_map_lat') }}, lng: {{ $b->lng ?? (float) \App\Services\Settings::get('default_map_lng') }} };
-                    this.map = new maps.Map(this.$refs.map, { center: c, zoom: 15, disableDefaultUI: true, zoomControl: true });
-                    new maps.Marker({ map: this.map, position: c, label: '🏠' });
-                    this.mk = new maps.Marker({ map: this.map, label: '🦮' });
-                    this.poll();
+                    this.map = new maps.Map(this.$refs.map, { center: c, zoom: 16, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy' });
+                    this.map.addListener('dragstart', () => this.follow = false);
+                    new maps.Marker({ map: this.map, position: c, label: { text: '🏠', fontSize: '22px' }, icon: { path: maps.SymbolPath.CIRCLE, scale: 0 } });
+                    this.line = new maps.Polyline({ map: this.map, path: [], strokeColor: '#ff5a36', strokeOpacity: 0.9, strokeWeight: 6 });
+                    this.mk = new maps.Marker({ map: this.map, label: { text: '🦮', fontSize: '26px' }, icon: { path: maps.SymbolPath.CIRCLE, scale: 18, fillColor: '#ffd34d', fillOpacity: 1, strokeColor: '#1d1a2f', strokeWeight: 3 }, zIndex: 9 });
+                    this.poll(status, true);
                 }).catch(() => {});
                 @endif
-                const status = @js($b->status);
-                setInterval(() => this.poll(status), 15000);
+                if (!active) return;
+                const tick = () => { this.timer = setTimeout(async () => { await this.poll(status); tick(); }, (document.hidden ? 20 : {{ \App\Services\LiveTracking::POLL_SECONDS }}) * 1000); };
+                tick();
             },
-            async poll(status) {
+            async poll(status, first = false) {
                 try {
-                    const r = await api('{{ route('owner.bookings.live', $b) }}');
+                    const r = await api('{{ route('owner.bookings.live', $b) }}?after=' + this.lastId);
                     if (status && r.status !== status) { location.reload(); return; }
-                    if (r.walker?.lat && this.mk) { this.mk.setPosition({ lat: +r.walker.lat, lng: +r.walker.lng }); this.seen = r.walker.at; }
+                    this.km = r.distance_km || 0;
+                    if (r.points?.length && this.line) {
+                        r.points.forEach(p => this.path.push({ lat: +p.lat, lng: +p.lng }));
+                        this.line.setPath(this.path);
+                        this.lastId = r.last_id;
+                    }
+                    if (!this.mk) return;
+                    const w = r.walker?.lat ? { lat: +r.walker.lat, lng: +r.walker.lng } : (this.path.length ? this.path[this.path.length - 1] : null);
+                    if (w) {
+                        this.glide(w);
+                        this.seen = r.walker?.at; this.fresh = r.walker?.seconds_ago != null && r.walker.seconds_ago < 60;
+                        if (first && this.path.length > 1) { const bnd = new google.maps.LatLngBounds(); this.path.forEach(p => bnd.extend(p)); bnd.extend(w); this.map.fitBounds(bnd, 40); }
+                        else if (this.follow) this.map.panTo(w);
+                    }
                 } catch (e) {}
+            },
+            glide(to) {
+                const from = this.mk.getPosition();
+                if (!from) { this.mk.setPosition(to); return; }
+                const a = { lat: from.lat(), lng: from.lng() }, t0 = performance.now(), d = 1200;
+                const step = (t) => { const k = Math.min(1, (t - t0) / d); this.mk.setPosition({ lat: a.lat + (to.lat - a.lat) * k, lng: a.lng + (to.lng - a.lng) * k }); if (k < 1) requestAnimationFrame(step); };
+                requestAnimationFrame(step);
             },
         };
     }

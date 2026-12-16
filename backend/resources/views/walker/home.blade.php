@@ -3,8 +3,8 @@
         <div class="card p-6 md:p-8 relative overflow-hidden transition-colors" :class="on ? 'bg-mint! text-white' : ''"
              x-data="{ on: @js($p->is_online), busy: false, watch: null,
                 async toggle(){ this.busy = true; try { this.on = (await api('{{ route('walker.online') }}', { method: 'POST' })).online; if (this.on) { confetti(30); this.track(); } else this.stop(); toast(this.on ? 'You are online 🟢' : 'You are offline', 'ok'); } catch(e){ toast(e.message,'err') } this.busy = false; },
-                track(){ if (!navigator.geolocation || this.watch) return; this.watch = navigator.geolocation.watchPosition(p => api('{{ route('walker.location') }}', { method: 'POST', body: { lat: p.coords.latitude, lng: p.coords.longitude } }).catch(()=>{}), () => {}, { enableHighAccuracy: true, maximumAge: 30000 }); },
-                stop(){ if (this.watch) navigator.geolocation.clearWatch(this.watch); this.watch = null; } }"
+                track(){ if (this.watch) return; this.watch = shareLocation('{{ route('walker.location') }}', 30); },
+                stop(){ if (this.watch) this.watch(); this.watch = null; } }"
              x-init="if (on) track()">
             <p class="font-display opacity-80">Hi {{ explode(' ', auth()->user()->displayName())[0] }} 👋</p>
             <h1 class="text-4xl font-bold mt-1" x-text="on ? 'You\'re online!' : 'You\'re offline'"></h1>

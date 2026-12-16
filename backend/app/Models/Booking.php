@@ -11,6 +11,8 @@ class Booking extends Model
 {
     protected $guarded = ['id'];
 
+    public function locations(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(BookingLocation::class); }
+
     protected $hidden = ['start_otp'];
 
     protected $casts = [

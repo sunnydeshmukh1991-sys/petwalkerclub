@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { listenForTaps } from '../lib/push';
+import '../lib/walkTracking'; // registers the background GPS task at startup
 import { C, F } from '../lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});

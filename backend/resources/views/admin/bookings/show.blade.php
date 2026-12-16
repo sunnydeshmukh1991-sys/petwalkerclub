@@ -51,6 +51,24 @@
                     @foreach($b->ratings as $r)<p><b>{{ $r->from->displayName() }}</b> <span class="text-coral">{{ str_repeat('★', $r->stars) }}</span> {{ $r->comment }}</p>@endforeach
                 </div>
             @endif
+            @php($mapsKey = \App\Services\Settings::get('google_maps_key'))
+            @php($route = $b->locations()->orderBy('id')->limit(3000)->get(['lat', 'lng']))
+            @if($mapsKey && $route->count())
+                <div class="card p-2" x-data x-init="loadMaps(@js($mapsKey)).then(maps => {
+                        const path = @js($route->map(fn ($l) => ['lat' => $l->lat, 'lng' => $l->lng]));
+                        const home = { lat: {{ (float) ($b->lat ?? \App\Services\Settings::get('default_map_lat')) }}, lng: {{ (float) ($b->lng ?? \App\Services\Settings::get('default_map_lng')) }} };
+                        const m = new maps.Map($refs.m, { center: home, zoom: 15, disableDefaultUI: true, zoomControl: true });
+                        new maps.Marker({ map: m, position: home, label: '🏠' });
+                        new maps.Polyline({ map: m, path, strokeColor: '#ff5a36', strokeWeight: 5 });
+                        new maps.Marker({ map: m, position: path[path.length - 1], label: '🦮' });
+                        const bd = new maps.LatLngBounds(); path.forEach(p => bd.extend(p)); bd.extend(home); m.fitBounds(bd, 30);
+                    }).catch(() => {})">
+                    <div class="flex items-center px-2 pt-1 pb-2"><b class="font-display">🗺️ Walk route</b><span class="ml-auto pill">👣 {{ number_format($b->distance_m / 1000, 2) }} km · {{ $route->count() }} GPS points</span></div>
+                    <div x-ref="m" class="h-72 rounded-[18px] overflow-hidden"></div>
+                </div>
+            @elseif($route->count() || $b->distance_m)
+                <div class="card p-5"><b>👣 Walked {{ number_format($b->distance_m / 1000, 2) }} km</b> <span class="muted">({{ $route->count() }} GPS points, add a Google Maps key to see the route)</span></div>
+            @endif
         </div>
 
         <aside class="space-y-5">

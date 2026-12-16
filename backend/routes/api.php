@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/bookings', [A::class, 'ownerBookings']);
             Route::post('/bookings', [A::class, 'createBooking']);
             Route::get('/bookings/{code}', [A::class, 'ownerBooking_show']);
+            Route::get('/bookings/{code}/live', [A::class, 'ownerLive']);
             Route::post('/bookings/{code}/pay', [A::class, 'pay']);
             Route::post('/bookings/{code}/verify-payment', [A::class, 'verifyPayment']);
             Route::post('/bookings/{code}/cancel', [A::class, 'cancel']);

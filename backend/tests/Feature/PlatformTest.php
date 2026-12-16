@@ -340,4 +340,43 @@ class PlatformTest extends TestCase
         $this->assertSame('{"a":116.82}', json_encode(['a' => \App\Services\Cashfree::amount(116.82)]));
         $this->assertSame(116.8, \App\Services\Cashfree::amount('116.8000001'));
     }
+
+    public function test_live_tracking_records_route_and_owner_sees_it(): void
+    {
+        $b = $this->makePaidBooking();
+        $walker = $this->walker();
+        $b->update(['walker_id' => $walker->id, 'status' => 'ongoing', 'started_at' => now()->subMinutes(10)]);
+        $t = now()->subMinutes(5)->getTimestampMs();
+
+        // Walker (website) sends a batch: 3 real moves, 1 GPS jump, 1 fuzzy fix
+        $this->actingAs($walker)->postJson(route('walker.location'), ['points' => [
+            ['lat' => 19.1000, 'lng' => 72.8000, 'accuracy' => 10, 'at' => $t],
+            ['lat' => 19.1005, 'lng' => 72.8000, 'accuracy' => 10, 'at' => $t + 30000],
+            ['lat' => 19.2000, 'lng' => 72.9000, 'accuracy' => 10, 'at' => $t + 35000],   // 15 km in 5 s: ignored
+            ['lat' => 19.1010, 'lng' => 72.8000, 'accuracy' => 500, 'at' => $t + 60000],  // fuzzy: ignored
+            ['lat' => 19.1010, 'lng' => 72.8000, 'accuracy' => 12, 'at' => $t + 90000],
+        ]])->assertOk()->assertJsonPath('stored', 3);
+        $this->assertEqualsWithDelta(111, $b->fresh()->distance_m, 3);
+
+        // Owner polls the live endpoint (website)
+        $this->app['auth']->forgetGuards();
+        $owner = $this->owner();
+        $r = $this->actingAs($owner)->getJson(route('owner.bookings.live', $b))->assertOk()->assertJsonPath('status', 'ongoing')->assertJsonCount(3, 'points')->json();
+        $this->assertEquals(19.101, $r['walker']['lat']);
+        $this->getJson(route('owner.bookings.live', $b).'?after='.$r['last_id'])->assertOk()->assertJsonCount(0, 'points');
+        $this->get(route('owner.bookings.show', $b))->assertOk();
+
+        // App: single fix + owner live endpoint via API
+        $this->app['auth']->forgetGuards();
+        $wh = ['Authorization' => 'Bearer '.$walker->createToken('w')->plainTextToken];
+        $this->postJson('/api/v1/walker/location', ['lat' => 19.1020, 'lng' => 72.8000, 'accuracy' => 5], $wh)->assertOk()->assertJsonPath('stored', 1);
+        $this->app['auth']->forgetGuards();
+        $oh = ['Authorization' => 'Bearer '.$owner->createToken('o')->plainTextToken];
+        $this->getJson("/api/v1/owner/bookings/{$b->code}/live", $oh)->assertOk()->assertJsonCount(4, 'points')->assertJsonPath('poll_seconds', 5);
+        $this->getJson("/api/v1/owner/bookings/{$b->code}", $oh)->assertOk()->assertJsonPath('booking.distance_km', 0.22);
+
+        // Admin sees the route summary
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->admin())->get(route('admin.bookings.show', $b))->assertOk()->assertSee('Walked 0.22 km');
+    }
 }

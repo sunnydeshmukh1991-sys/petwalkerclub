@@ -18,7 +18,10 @@
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "POST_NOTIFICATIONS",
-        "CAMERA"
+        "CAMERA",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -37,7 +40,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Share your location with the pet parent during a walk and find walkers near you."
+          "locationWhenInUsePermission": "Share your location with the pet parent during a walk and find walkers near you.",
+          "locationAlwaysAndWhenInUsePermission": "Share your live location with the pet parent during a walk, even when the screen is off.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [

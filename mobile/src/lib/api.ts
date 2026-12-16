@@ -75,6 +75,7 @@ export type Pet = { id: number; name: string; pet_type_id: number; type: string;
 export type Booking = {
   code: string; type: 'instant' | 'scheduled'; status: string; status_label: string; payment_status: string;
   start_at: string; start_label: string; hours: number; area: string; pet: Pet; address: string | null; lat: number | null; lng: number | null;
+  distance_km?: number;
   instructions: string | null; hourly_rate: number; surge_multiplier: number; subtotal: number; tax: number; total: number; walker_earning: number;
   start_otp: string | null; owner: User & { phone?: string }; walker: (User & { phone?: string; lat?: number | null; lng?: number | null; location_at?: string | null }) | null;
   can_cancel: boolean; can_rate: boolean; started_at?: string | null; completed_at?: string | null; ratings: { from: string; stars: number; comment: string | null }[];
