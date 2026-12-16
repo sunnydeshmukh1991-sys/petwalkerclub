@@ -135,7 +135,13 @@ class SettingsController extends Controller
             ['Debug mode off (APP_DEBUG=false)', ! config('app.debug')],
             ['Cron running (last run '.(($t = \Illuminate\Support\Facades\Cache::get('pwc_cron_at')) ? \Illuminate\Support\Carbon::parse($t)->diffForHumans() : 'never').')', $t && \Illuminate\Support\Carbon::parse($t)->gt(now()->subMinutes(10))],
         ];
-        return view('admin.system', ['pending' => $pending, 'total' => count($files), 'error' => $error, 'checks' => $checks]);
+        return view('admin.system', ['cronUrl' => \App\Http\Controllers\CronController::url(), 'cronOk' => $checks[4][1], 'pending' => $pending, 'total' => count($files), 'error' => $error, 'checks' => $checks]);
+    }
+
+    public function newCronToken()
+    {
+        \App\Models\Setting::put('cron_token', \Illuminate\Support\Str::random(40));
+        return back()->with('success', 'New cron link created. Update it in your pinger.');
     }
 
     public function runUpdates()

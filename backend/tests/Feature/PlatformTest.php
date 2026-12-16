@@ -331,7 +331,10 @@ class PlatformTest extends TestCase
         $this->actingAs($admin)->get(route('admin.pets.vaccine', $kiwi))->assertOk();
         $this->get(route('admin.owners.show', $owner))->assertOk()->assertSee('Vaccine cert');
         $this->get('/admin')->assertOk()->assertDontSee('database update');
-        $this->get(route('admin.system'))->assertOk()->assertSee('Database is up to date');
+        $this->get(route('admin.system'))->assertOk()->assertSee('Database is up to date')->assertSee('cron-job.org');
+        $this->get('/cron/wrong-token')->assertNotFound();
+        $this->get(\App\Http\Controllers\CronController::url())->assertOk()->assertSee('OK');
+        $this->assertNotNull(cache('pwc_cron_at'));
         $this->post(route('admin.system.update'))->assertRedirect();
     }
 

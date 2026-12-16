@@ -19,6 +19,7 @@ foreach (['terms', 'privacy', 'refunds', 'contact'] as $page) {
 Route::post('/webhooks/cashfree', [WebhookController::class, 'cashfree'])->name('cashfree.webhook');
 Route::get('/firebase-messaging-sw.js', fn () => response()->view('firebase-sw')->header('Content-Type', 'application/javascript'))->name('firebase.sw');
 
+Route::get('/cron/{token}', \App\Http\Controllers\CronController::class)->middleware('throttle:10,1')->name('cron.run');
 Route::get('/install', [\App\Http\Controllers\InstallController::class, 'show'])->name('install');
 Route::post('/install', [\App\Http\Controllers\InstallController::class, 'run'])->middleware('throttle:5,1');
 
@@ -123,6 +124,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
     Route::get('/system', [Admin\SettingsController::class, 'system'])->name('system');
+    Route::post('/system/cron-token', [Admin\SettingsController::class, 'newCronToken'])->name('system.cron-token');
     Route::post('/system/update', [Admin\SettingsController::class, 'runUpdates'])->name('system.update');
     Route::get('/settings/{group?}', [Admin\SettingsController::class, 'edit'])->name('settings');
     Route::post('/settings/{group}', [Admin\SettingsController::class, 'update'])->name('settings.update');

@@ -22,5 +22,17 @@
                 @endforeach
             </ul>
         </div>
+        <div class="card p-6 space-y-3 lg:col-span-2" x-data="{ copied: false }">
+            <h2 class="text-2xl font-bold">⏰ Cron (auto-cancel & refund unaccepted bookings)</h2>
+            <p class="{{ $cronOk ? 'font-bold text-mint' : 'font-bold text-coral' }}">{{ $cronOk ? '✅ Cron is running.' : '⚠️ Cron is not running yet.' }}</p>
+            <p class="muted text-sm">If cPanel Cron Jobs doesn't work, use a free pinger instead: create an account at <b>cron-job.org</b> → Create cronjob → paste this URL → schedule <b>every 1 minute</b> → Save.</p>
+            <div class="flex gap-2">
+                <input class="input font-mono text-xs flex-1" readonly value="{{ $cronUrl }}" x-ref="u" @focus="$el.select()">
+                <button type="button" class="btn btn-sm" @click="navigator.clipboard.writeText($refs.u.value); copied = true; setTimeout(() => copied = false, 1500)" x-text="copied ? 'Copied ✅' : 'Copy'"></button>
+            </div>
+            <p class="muted text-sm">Or in cPanel Cron Jobs (every minute): <code class="text-xs">/usr/local/bin/php {{ base_path('artisan') }} schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></p>
+            <p class="muted text-xs">Keep this link private. The site also does a light backup check on normal page visits.</p>
+            <form method="POST" action="{{ route('admin.system.cron-token') }}" onsubmit="return confirm('Create a new link? The old one stops working.')">@csrf<button class="underline muted text-sm">Create a new secret link</button></form>
+        </div>
     </div>
 </x-layouts.admin>
