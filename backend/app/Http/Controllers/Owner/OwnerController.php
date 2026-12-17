@@ -67,7 +67,7 @@ class OwnerController extends Controller
             'pet_type_id' => 'required|exists:pet_types,id',
             'breed' => 'nullable|string|max:60',
             'size' => 'required|in:small,medium,large',
-            'age' => 'nullable|integer|min:0|max:40',
+            ...Pet::AGE_RULES,
             'notes' => 'nullable|string|max:1000',
             'photo' => 'nullable|image|max:4096',
             'vaccine_certificate' => ($pet?->hasVaccine() ? 'nullable|' : 'required|').Pet::VACCINE_RULE,

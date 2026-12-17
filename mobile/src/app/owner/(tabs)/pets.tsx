@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Avatar, Button, Card, Empty, Pill, PopIn, Row, Screen, T } from '../../../components/ui';
-import { api, Pet } from '../../../lib/api';
+import { ageLabel, api, Pet } from '../../../lib/api';
 import { C } from '../../../lib/theme';
 
 export default function Pets() {
@@ -22,7 +22,7 @@ export default function Pets() {
               <View style={{ flex: 1, gap: 2 }}>
                 <T h={2}>{p.name}</T>
                 <T muted>{p.type}{p.breed ? ' · ' + p.breed : ''}</T>
-                <Row style={{ gap: 6 }}><Pill label={p.size} />{p.age != null ? <Pill label={`${p.age} yr`} /> : null}{p.has_vaccine_certificate ? <Pill label="💉 Vaccinated" color={C.mint} text={C.white} /> : <Pill label="⚠️ Upload vaccine cert" color={C.coral} text={C.white} />}</Row>
+                <Row style={{ gap: 6 }}><Pill label={p.size} />{ageLabel(p) ? <Pill label={`🎂 ${ageLabel(p)}`} /> : null}{p.has_vaccine_certificate ? <Pill label="💉 Vaccinated" color={C.mint} text={C.white} /> : <Pill label="⚠️ Upload vaccine cert" color={C.coral} text={C.white} />}</Row>
               </View>
             </Row>
             <Row style={{ marginTop: 12 }}>

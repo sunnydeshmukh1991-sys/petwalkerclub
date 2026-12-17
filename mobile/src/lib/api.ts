@@ -71,7 +71,7 @@ export const money = (v: number | string, cur = '₹') => {
 };
 
 export type User = { id: number; name: string; initials: string; avatar: string | null; rating: number; reviews: number; role: 'owner' | 'walker'; phone?: string; email?: string | null; raw_name?: string | null };
-export type Pet = { id: number; name: string; pet_type_id: number; type: string; emoji: string; breed: string | null; size: 'small' | 'medium' | 'large'; age: number | null; notes: string | null; photo: string | null; has_vaccine_certificate?: boolean; vaccine_uploaded_at?: string | null };
+export type Pet = { id: number; name: string; pet_type_id: number; type: string; emoji: string; breed: string | null; size: 'small' | 'medium' | 'large'; age: number | null; age_months?: number | null; age_label?: string | null; notes: string | null; photo: string | null; has_vaccine_certificate?: boolean; vaccine_uploaded_at?: string | null };
 export type Booking = {
   code: string; type: 'instant' | 'scheduled'; status: string; status_label: string; payment_status: string;
   start_at: string; start_label: string; hours: number; area: string; pet: Pet; address: string | null; lat: number | null; lng: number | null;
@@ -86,3 +86,12 @@ export type Config = {
   pet_types: { id: number; name: string; emoji: string }[]; areas: { id: number; name: string; city: string; pincode: string | null; lat: number | null; lng: number | null }[];
   otp_test_mode: boolean;
 };
+
+/** "8 months", "1 year", "2 years 3 months". */
+export function ageLabel(p: { age?: number | null; age_months?: number | null; age_label?: string | null }): string | null {
+  if (p.age_label) return p.age_label;
+  if (p.age == null && p.age_months == null) return null;
+  const y = p.age ?? 0, m = p.age_months ?? 0;
+  if (!y && !m) return 'Under 1 month';
+  return [y ? `${y} ${y === 1 ? 'year' : 'years'}` : '', m ? `${m} ${m === 1 ? 'month' : 'months'}` : ''].filter(Boolean).join(' ');
+}

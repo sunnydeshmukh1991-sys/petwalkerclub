@@ -27,9 +27,15 @@
                     @endforeach
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid sm:grid-cols-2 gap-3">
                 <div><label class="label" for="breed">Breed</label><input id="breed" name="breed" class="input" value="{{ old('breed', $pet->breed) }}" maxlength="60" placeholder="Indie, Labrador…"></div>
-                <div><label class="label" for="age">Age (years)</label><input id="age" name="age" type="number" min="0" max="40" class="input" value="{{ old('age', $pet->age) }}"></div>
+                <div>
+                    <span class="label">Age</span>
+                    <div class="flex gap-2">
+                        <select name="age" class="input" aria-label="Years"><option value="">Years</option>@for($y = 0; $y <= 30; $y++)<option value="{{ $y }}" @selected((string) old('age', $pet->age) === (string) $y)>{{ $y }} {{ $y === 1 ? 'year' : 'years' }}</option>@endfor</select>
+                        <select name="age_months" class="input" aria-label="Months"><option value="">Months</option>@for($m = 0; $m <= 11; $m++)<option value="{{ $m }}" @selected((string) old('age_months', $pet->age_months) === (string) $m)>{{ $m }} {{ $m === 1 ? 'month' : 'months' }}</option>@endfor</select>
+                    </div>
+                </div>
             </div>
             <div x-data="{ vac: '' }">
                 <label class="label" for="vaccine_certificate">Vaccination certificate <span class="text-coral">*</span></label>

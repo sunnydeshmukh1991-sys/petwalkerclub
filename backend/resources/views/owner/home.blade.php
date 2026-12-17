@@ -17,7 +17,7 @@
                 @forelse($pets as $p)
                     <a href="{{ route('owner.pets.edit', $p) }}" class="shrink-0 text-center w-20 group">
                         <span class="avatar size-16 mx-auto bg-sun! text-3xl group-hover:-rotate-6 transition">@if($p->photoUrl())<img src="{{ $p->photoUrl() }}" alt="">@else{{ $p->petType->emoji }}@endif</span>
-                        <span class="block font-display font-semibold mt-1 truncate">{{ $p->name }}</span>
+                        <span class="block font-display font-semibold mt-1 truncate">{{ $p->name }}</span>@if($p->ageLabel())<span class="block text-xs muted leading-tight">{{ $p->ageLabel() }}</span>@endif
                     </a>
                 @empty
                     <p class="muted">No pets yet. Add your buddy to start booking 🐾</p>

@@ -17,7 +17,7 @@
         </div>
         <aside class="space-y-5">
             <div class="card p-5"><h2 class="text-lg font-bold mb-2">Pets</h2>
-                @forelse($u->pets as $p)<p class="mb-1">{{ $p->petType->emoji }} <b>{{ $p->name }}</b> <span class="muted">{{ $p->breed }} · {{ $p->size }}</span> @if($p->hasVaccine())<a class="underline font-bold text-sm" target="_blank" href="{{ route('admin.pets.vaccine', $p) }}">💉 Vaccine cert</a>@else<span class="text-sm font-bold text-coral">No vaccine cert</span>@endif</p>@empty<p class="muted">No pets.</p>@endforelse
+                @forelse($u->pets as $p)<p class="mb-1">{{ $p->petType->emoji }} <b>{{ $p->name }}</b> <span class="muted">{{ $p->breed }} · {{ $p->size }}{{ $p->ageLabel() ? ' · '.$p->ageLabel() : '' }}</span> @if($p->hasVaccine())<a class="underline font-bold text-sm" target="_blank" href="{{ route('admin.pets.vaccine', $p) }}">💉 Vaccine cert</a>@else<span class="text-sm font-bold text-coral">No vaccine cert</span>@endif</p>@empty<p class="muted">No pets.</p>@endforelse
             </div>
             <div class="card p-5"><h2 class="text-lg font-bold mb-2">Reviews from walkers</h2>
                 @forelse($ratings as $r)<p class="text-sm mb-2"><span class="text-coral">{{ str_repeat('★', $r->stars) }}</span> {{ $r->comment }} <span class="muted">— {{ $r->from->displayName() }}</span></p>@empty<p class="muted text-sm">No reviews.</p>@endforelse

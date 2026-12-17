@@ -9,7 +9,7 @@
                     <div class="flex-1">
                         <p class="muted text-sm font-bold">#{{ $b->code }}</p>
                         <h1 class="text-3xl font-bold">{{ $b->pet->name }}</h1>
-                        <p class="muted">{{ $b->petType->name }} · {{ $b->pet->breed ?: 'Mixed' }} · {{ ucfirst($b->pet->size) }}{{ $b->pet->age !== null ? ' · '.$b->pet->age.' yr' : '' }}</p>
+                        <p class="muted">{{ $b->petType->name }} · {{ $b->pet->breed ?: 'Mixed' }} · {{ ucfirst($b->pet->size) }}{{ $b->pet->ageLabel() ? ' · '.$b->pet->ageLabel() : '' }}</p>
                         @if($b->pet->hasVaccine())<span class="chip text-xs! py-0.5! mt-1">💉 Vaccinated</span>@endif
                         <div class="mt-1">@if($mine)<x-status :b="$b" />@else<span class="pill pill-searching">Open request</span>@endif</div>
                     </div>

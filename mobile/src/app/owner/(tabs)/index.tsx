@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { BookingCard } from '../../../components/BookingCard';
 import { Avatar, Button, Card, Empty, Floaty, PopIn, Row, Screen, T } from '../../../components/ui';
-import { api, Booking, Pet } from '../../../lib/api';
+import { ageLabel, api, Booking, Pet } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { C } from '../../../lib/theme';
 
@@ -46,6 +46,7 @@ export default function OwnerHome() {
             <Pressable key={p.id} onPress={() => router.push({ pathname: '/owner/pet', params: { id: String(p.id) } })} style={{ alignItems: 'center', width: 70 }}>
               <Avatar uri={p.photo} text={p.emoji} bg={C.sun} size={60} />
               <T h={3} numberOfLines={1} style={{ fontSize: 14, marginTop: 4 }}>{p.name}</T>
+              {ageLabel(p) ? <T muted numberOfLines={2} style={{ fontSize: 11, textAlign: 'center' }}>{ageLabel(p)}</T> : null}
             </Pressable>
           ))}
         </ScrollView>

@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Avatar, Button, Card, Input, Loading, Pill, Row, Screen, Stars, T, s } from '../../../components/ui';
-import { api, Booking, money } from '../../../lib/api';
+import { ageLabel, api, Booking, money } from '../../../lib/api';
 import { C, F } from '../../../lib/theme';
 import { useWalkerLocation } from '../../../lib/useWalkerLocation';
 import { startWalkTracking, stopWalkTracking } from '../../../lib/walkTracking';
@@ -68,7 +68,7 @@ export default function Job() {
           <View style={{ flex: 1, gap: 2 }}>
             <T muted style={{ fontSize: 12 }}>#{b.code}</T>
             <T h={2}>{b.pet.name}</T>
-            <T muted>{b.pet.type} · {b.pet.breed || 'Mixed'} · {b.pet.size}{b.pet.age != null ? ` · ${b.pet.age} yr` : ''}</T>
+            <T muted>{b.pet.type} · {b.pet.breed || 'Mixed'} · {b.pet.size}{ageLabel(b.pet) ? ` · ${ageLabel(b.pet)}` : ''}</T>
             {mine ? <Pill status={b.status} label={b.status_label} /> : <Pill status="searching" label="Open request" />}
           </View>
         </Row>

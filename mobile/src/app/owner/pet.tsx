@@ -52,6 +52,7 @@ export default function PetForm() {
       f.append('name', p.name); f.append('pet_type_id', String(p.pet_type_id)); f.append('size', p.size ?? 'medium');
       if (p.breed) f.append('breed', p.breed);
       if (p.age != null && String(p.age) !== '') f.append('age', String(p.age));
+      if (p.age_months != null && String(p.age_months) !== '') f.append('age_months', String(p.age_months));
       if (p.notes) f.append('notes', p.notes);
       if (photo) f.append('photo', fileField(photo, 'pet.jpg'));
       if (vac) f.append('vaccine_certificate', vac as any);
@@ -73,7 +74,11 @@ export default function PetForm() {
       <T h={3}>Size</T>
       <View style={{ flexDirection: 'row', gap: 8 }}>{(['small', 'medium', 'large'] as const).map((s) => <Chip key={s} label={{ small: '🐁 Small', medium: '🐕 Medium', large: '🐻 Large' }[s]} on={p.size === s} onPress={() => setP({ ...p, size: s })} />)}</View>
       <Input label="Breed" value={p.breed ?? ''} onChangeText={(v) => setP({ ...p, breed: v })} placeholder="Indie, Labrador…" maxLength={60} />
-      <Input label="Age (years)" value={p.age != null ? String(p.age) : ''} onChangeText={(v) => setP({ ...p, age: v === '' ? null : Number(v.replace(/\D/g, '')) })} keyboardType="number-pad" maxLength={2} />
+      <T h={3}>Age</T>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flex: 1 }}><Input label="Years" value={p.age != null ? String(p.age) : ''} onChangeText={(v) => { const n = v.replace(/\D/g, ''); setP({ ...p, age: n === '' ? null : Math.min(30, Number(n)) }); }} keyboardType="number-pad" maxLength={2} placeholder="0" /></View>
+        <View style={{ flex: 1 }}><Input label="Months" value={p.age_months != null ? String(p.age_months) : ''} onChangeText={(v) => { const n = v.replace(/\D/g, ''); setP({ ...p, age_months: n === '' ? null : Math.min(11, Number(n)) }); }} keyboardType="number-pad" maxLength={2} placeholder="0–11" /></View>
+      </View>
       <T h={3}>Vaccination certificate *</T>
       <Pressable onPress={chooseVac} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 2.5, borderStyle: 'dashed', borderColor: vac || p.has_vaccine_certificate ? C.mint : C.coral, borderRadius: 18, backgroundColor: C.white }}>
         <T style={{ fontSize: 30 }}>💉</T>

@@ -309,7 +309,13 @@ class PlatformTest extends TestCase
         $this->assertTrue($kiwi->hasVaccine());
         $this->assertStringStartsWith('vaccines/', $kiwi->vaccine_certificate);
         // Editing without re-uploading is fine
-        $this->post(route('owner.pets.update', $kiwi), ['name' => 'Kiwi 2', 'pet_type_id' => $dog, 'size' => 'small'])->assertRedirect(route('owner.pets'));
+        $this->post(route('owner.pets.update', $kiwi), ['name' => 'Kiwi 2', 'pet_type_id' => $dog, 'size' => 'small', 'age_months' => 8])->assertRedirect(route('owner.pets'));
+        $this->assertSame('8 months', $kiwi->fresh()->ageLabel());
+        $this->get('/app/pets')->assertSee('8 months');
+        $this->post(route('owner.pets.update', $kiwi), ['name' => 'Kiwi 2', 'pet_type_id' => $dog, 'size' => 'small', 'age' => 2, 'age_months' => 3])->assertRedirect(route('owner.pets'));
+        $this->assertSame('2 years 3 months', $kiwi->fresh()->ageLabel());
+        $this->get('/app')->assertSee('2 years 3 months');
+        $this->post(route('owner.pets.update', $kiwi), ['name' => 'Kiwi 2', 'pet_type_id' => $dog, 'size' => 'small', 'age_months' => 12])->assertSessionHasErrors('age_months');
         $this->get(route('owner.pets.vaccine', $kiwi))->assertOk();
         $this->get(route('owner.pets.edit', $kiwi))->assertOk()->assertSee('Certificate uploaded');
 
@@ -324,6 +330,7 @@ class PlatformTest extends TestCase
         $h = ['Authorization' => 'Bearer '.$token];
         $this->postJson('/api/v1/owner/pets', ['name' => 'Momo', 'pet_type_id' => $dog, 'size' => 'small'], $h)->assertStatus(422)->assertJsonValidationErrors('vaccine_certificate');
         $this->post('/api/v1/owner/pets', ['name' => 'Momo', 'pet_type_id' => $dog, 'size' => 'small', 'vaccine_certificate' => UploadedFile::fake()->image('v.jpg')], $h + ['Accept' => 'application/json'])->assertOk()->assertJsonPath('pet.has_vaccine_certificate', true);
+        $this->postJson('/api/v1/owner/pets/'.$kiwi->id, ['name' => 'Kiwi', 'pet_type_id' => $dog, 'size' => 'small', 'age' => 1, 'age_months' => 0], $h)->assertOk()->assertJsonPath('pet.age_label', '1 year');
 
         // Admin can view it; another owner cannot
         $this->app['auth']->forgetGuards();
