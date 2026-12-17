@@ -386,6 +386,15 @@ class PlatformTest extends TestCase
         $this->getJson("/api/v1/owner/bookings/{$b->code}/live", $oh)->assertOk()->assertJsonCount(4, 'points')->assertJsonPath('poll_seconds', 5);
         $this->getJson("/api/v1/owner/bookings/{$b->code}", $oh)->assertOk()->assertJsonPath('booking.distance_km', 0.22);
 
+        // Admin live walkers map
+        $this->app['auth']->forgetGuards();
+        $walker->walkerProfile->update(['is_online' => true]);
+        $this->actingAs($this->admin())->get(route('admin.walkers.live'))->assertOk()->assertSee('Live walkers');
+        $live = $this->getJson(route('admin.walkers.live'))->assertOk()->json();
+        $this->assertSame(1, $live['counts']['walking']);
+        $this->assertSame($b->code, collect($live['walkers'])->firstWhere('id', $walker->id)['booking']['code']);
+        $this->get('/admin')->assertOk()->assertSee('See live map');
+
         // Admin sees the route summary
         $this->app['auth']->forgetGuards();
         $this->actingAs($this->admin())->get(route('admin.bookings.show', $b))->assertOk()->assertSee('Walked 0.22 km');

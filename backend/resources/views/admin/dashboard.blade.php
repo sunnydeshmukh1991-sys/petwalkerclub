@@ -17,10 +17,11 @@
             ['Live bookings · '.$kpi['searching'].' searching', $kpi['live'], '⚡', 'bg-sun! text-ink'],
             ['Pet owners', $kpi['owners'], '🐶', ''],
             ['Approved walkers', $kpi['walkers'], '🦮', ''],
-            ['Walkers online', $kpi['online'], '🟢', ''],
+            ['Walkers online', $kpi['online'], '🟢', '', route('admin.walkers.live')],
             ['KYC pending', $kpi['kyc_pending'], '🪪', $kpi['kyc_pending'] ? 'bg-pink! text-ink' : ''],
-        ] as $i => [$l, $v, $e, $c])
-            <div class="card p-5 pop-in {{ $c }}" style="animation-delay:{{ $i * .04 }}s"><div class="flex justify-between"><p class="font-bold text-sm opacity-80">{{ $l }}</p><span class="text-xl">{{ $e }}</span></div><b class="stat block mt-2">{{ $v }}</b></div>
+        ] as $i => $k)
+            @php([$l, $v, $e, $c] = $k)
+            <div class="card p-5 pop-in relative {{ $c }} {{ isset($k[4]) ? 'card-hover' : '' }}" style="animation-delay:{{ $i * .04 }}s"><div class="flex justify-between"><p class="font-bold text-sm opacity-80">{{ $l }}</p><span class="text-xl">{{ $e }}</span></div><b class="stat block mt-2">{{ $v }}</b>@isset($k[4])<a href="{{ $k[4] }}" class="text-xs font-bold underline after:absolute after:inset-0">See live map →</a>@endisset</div>
         @endforeach
     </div>
 

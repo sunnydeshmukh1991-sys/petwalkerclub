@@ -95,4 +95,57 @@ class UserController extends Controller
         $user->walkerProfile?->update(['is_online' => false]);
         return back()->with('success', 'User banned.');
     }
+
+    /** Live map of walkers who are online or on a walk right now. */
+    public function liveWalkers(Request $request)
+    {
+        $data = self::liveData();
+        if ($request->expectsJson()) return response()->json($data);
+        return view('admin.users.live', $data + [
+            'mapsKey' => \App\Services\Settings::get('google_maps_key'),
+            'center' => ['lat' => (float) \App\Services\Settings::get('default_map_lat', 19.076), 'lng' => (float) \App\Services\Settings::get('default_map_lng', 72.8777)],
+        ]);
+    }
+
+    public static function liveData(): array
+    {
+        $active = \App\Models\Booking::whereIn('status', ['accepted', 'ongoing'])->whereNotNull('walker_id')
+            ->with(['pet', 'owner', 'area'])->get()->keyBy('walker_id');
+
+        $walkers = User::where('role', 'walker')->where('status', 'active')
+            ->whereHas('walkerProfile', fn ($q) => $q->where('kyc_status', 'approved'))
+            ->where(fn ($q) => $q->whereHas('walkerProfile', fn ($w) => $w->where('is_online', true))->orWhereIn('id', $active->keys()))
+            ->with(['walkerProfile', 'areas'])->get();
+
+        $rows = $walkers->map(function (User $u) use ($active) {
+            $p = $u->walkerProfile;
+            $b = $active->get($u->id);
+            $secs = $p->location_at ? (int) abs(now()->diffInSeconds($p->location_at)) : null;
+            return [
+                'id' => $u->id,
+                'name' => $u->displayName(),
+                'phone' => $u->phone,
+                'rating' => $u->rating_count ? round($u->rating_avg, 1) : null,
+                'areas' => $u->areas->map->label()->implode(' · '),
+                'lat' => $p->lat, 'lng' => $p->lng,
+                'seen' => $p->location_at ? $p->location_at->diffForHumans() : 'never',
+                'stale' => $secs === null || $secs > 600,
+                'state' => $b ? ($b->status === 'ongoing' ? 'walking' : 'heading') : 'free',
+                'booking' => $b ? ['code' => $b->code, 'pet' => $b->pet?->name, 'owner' => $b->owner?->displayName(), 'url' => route('admin.bookings.show', $b)] : null,
+                'url' => route('admin.walkers.show', $u),
+            ];
+        })->sortBy(fn ($r) => [$r['state'] === 'free' ? 1 : 0, $r['stale'] ? 1 : 0, $r['name']])->values();
+
+        return [
+            'walkers' => $rows,
+            'counts' => [
+                'total' => $rows->count(),
+                'free' => $rows->where('state', 'free')->count(),
+                'walking' => $rows->where('state', 'walking')->count(),
+                'heading' => $rows->where('state', 'heading')->count(),
+                'no_gps' => $rows->where('stale', true)->count(),
+            ],
+            'updated' => local_time(now(), 'h:i:s A'),
+        ];
+    }
 }

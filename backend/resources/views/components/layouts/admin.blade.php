@@ -5,6 +5,7 @@
         ['admin.dashboard', '📊', 'Dashboard'],
         ['admin.bookings', '📅', 'Bookings'],
         ['admin.walkers', '🦮', 'Walkers', $kycPending],
+        ['admin.walkers.live', '🟢', 'Live walkers'],
         ['admin.owners', '🐶', 'Pet owners'],
         ['admin.areas', '📍', 'Areas'],
         ['admin.pet-types', '🐾', 'Pet types'],
@@ -23,7 +24,7 @@
             <span class="pill bg-coral text-white border-cream self-start ml-2 mb-4">Admin</span>
             <nav class="flex-1 overflow-y-auto flex flex-col gap-1">
                 @foreach($nav as $n)
-                    <a href="{{ route($n[0]) }}" class="flex items-center gap-3 px-3 py-2.5 rounded-2xl font-display font-semibold transition {{ request()->routeIs($n[0].'*') ? 'bg-sun text-ink' : 'hover:bg-white/10' }}">
+                    <a href="{{ route($n[0]) }}" class="flex items-center gap-3 px-3 py-2.5 rounded-2xl font-display font-semibold transition {{ (request()->routeIs($n[0].'*') && ! ($n[0] === 'admin.walkers' && request()->routeIs('admin.walkers.live'))) ? 'bg-sun text-ink' : 'hover:bg-white/10' }}">
                         <span>{{ $n[1] }}</span><span class="flex-1">{{ $n[2] }}</span>
                         @if(!empty($n[3]))<span class="bg-coral text-white text-xs rounded-full px-2 py-0.5">{{ $n[3] }}</span>@endif
                     </a>

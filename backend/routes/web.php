@@ -103,6 +103,7 @@ Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/owners', [Admin\UserController::class, 'owners'])->name('owners');
     Route::get('/owners/{user}', [Admin\UserController::class, 'showOwner'])->name('owners.show');
     Route::get('/walkers', [Admin\UserController::class, 'walkers'])->name('walkers');
+    Route::get('/walkers/live', [Admin\UserController::class, 'liveWalkers'])->name('walkers.live');
     Route::get('/walkers/{user}', [Admin\UserController::class, 'showWalker'])->name('walkers.show');
     Route::get('/pets/{pet}/vaccine', [Admin\UserController::class, 'petVaccine'])->name('pets.vaccine');
     Route::get('/walkers/{user}/doc/{doc}', [Admin\UserController::class, 'kycDoc'])->name('walkers.doc');
