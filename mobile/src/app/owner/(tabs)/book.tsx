@@ -206,6 +206,9 @@ export default function Book() {
           <Row style={{ justifyContent: 'space-between', marginTop: 6 }}><Text style={{ color: C.cream, fontFamily: F.display, fontSize: 18 }}>Total</Text><Text style={{ color: C.sun, fontFamily: F.display, fontSize: 30 }}>{money(quote.total)}</Text></Row>
           <Button title="Continue to pay →" onPress={submit} loading={busy} disabled={address.trim().length < 5} style={{ marginTop: 8 }} />
           <Text style={{ color: C.cream, fontSize: 11, textAlign: 'center', fontFamily: F.body }}>🔒 Secure payment by Cashfree · Free cancellation up to {config?.free_cancel_hours}h before</Text>
+          <View style={{ marginTop: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.cream, borderRadius: 14, padding: 10 }}>
+            <Text style={{ color: C.cream, fontSize: 12, fontFamily: F.body, lineHeight: 17 }}><Text style={{ fontFamily: F.bodyHeavy }}>ℹ️ Please note: </Text>Booking is accepted subject to availability of the walker. If no walker is available, your payment will be refunded within 2 days.</Text>
+          </View>
         </Card>
       ) : null}
     </Screen>

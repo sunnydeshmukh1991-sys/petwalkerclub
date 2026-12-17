@@ -99,6 +99,9 @@ class PlatformTest extends TestCase
         $this->get(route('owner.bookings.pay', $b))->assertOk()->assertSee('session_abc');
         $orderId = $b->payments()->first()->order_id;
         $this->get(route('owner.bookings.paid', $b).'?order_id='.$orderId)->assertRedirect(route('owner.bookings.show', $b));
+        $this->get(route('owner.bookings.show', $b))->assertOk()->assertSee('Estimated time to find a walker')->assertSee('refunded within 2 days');
+        $this->assertSame(5, $b->fresh()->searchEstimate()['eta_minutes']);
+        $this->get('/app/book')->assertSee('subject to availability of the walker');
         $b->refresh();
         $this->assertSame('searching', $b->status);
         $this->assertSame('paid', $b->payment_status);
@@ -250,7 +253,7 @@ class PlatformTest extends TestCase
         $this->postJson('/api/v1/owner/quote', ['pet_id' => $pet->id, 'area_id' => Area::first()->id, 'type' => 'instant', 'hours' => 1], $h)->assertOk();
         $id = $this->postJson('/api/v1/owner/bookings', ['pet_id' => $pet->id, 'area_id' => Area::first()->id, 'type' => 'instant', 'hours' => 1, 'address' => 'Somewhere 1'], $h)->assertOk()->json('booking.code');
         $this->postJson("/api/v1/owner/bookings/$id/pay", [], $h)->assertOk()->assertJsonPath('payment_session_id', 'session_abc');
-        $this->postJson("/api/v1/owner/bookings/$id/verify-payment", [], $h)->assertOk()->assertJsonPath('booking.status', 'searching');
+        $this->postJson("/api/v1/owner/bookings/$id/verify-payment", [], $h)->assertOk()->assertJsonPath('booking.status', 'searching')->assertJsonPath('booking.search.eta_minutes', 5);
 
         $wt = $this->postJson('/api/v1/auth/verify', ['phone' => '9000000002', 'otp' => '123456', 'role' => 'walker'])->json('token');
         // OTP must be requested first

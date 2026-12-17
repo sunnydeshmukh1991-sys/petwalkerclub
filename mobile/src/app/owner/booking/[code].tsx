@@ -69,7 +69,7 @@ export default function BookingScreen() {
       {b.status === 'pending_payment' ? (
         <Card color={C.sun2}><T h={3}>💳 Payment pending</T><T>Complete payment to send this request to walkers.</T><Button title={`Pay ${money(b.total)}`} style={{ marginTop: 10 }} onPress={() => router.push({ pathname: '/owner/pay', params: { code: b.code } })} /></Card>
       ) : null}
-      {b.status === 'searching' ? <Card style={{ alignItems: 'center' }}><Text style={{ fontSize: 50 }}>🔎</Text><T h={2}>Finding your walker…</T><T muted style={{ textAlign: 'center' }}>We've pinged walkers near you. Hang tight!</T></Card> : null}
+      {b.status === 'searching' ? <SearchingCard b={b} /> : null}
 
       {b.walker && ['accepted', 'ongoing', 'completed'].includes(b.status) ? (
         <Card style={{ gap: 12 }}>
@@ -118,5 +118,38 @@ export default function BookingScreen() {
       </Card>
       {b.can_cancel ? <Button title="Cancel booking" kind="white" onPress={cancel} loading={busy} /> : null}
     </Screen>
+  );
+}
+
+function SearchingCard({ b }: { b: Booking }) {
+  const e = b.search;
+  const [left, setLeft] = useState(e?.seconds_left ?? 0);
+  useEffect(() => { setLeft(e?.seconds_left ?? 0); }, [e?.deadline, e?.seconds_left]);
+  useEffect(() => { const t = setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000); return () => clearInterval(t); }, []);
+  const pct = e ? Math.max(3, 100 - (left / Math.max(1, e.total_seconds)) * 100) : 0;
+  return (
+    <Card style={{ alignItems: 'center', gap: 8 }}>
+      <Text style={{ fontSize: 50 }}>🔎</Text>
+      <T h={2}>Finding your walker…</T>
+      <T muted style={{ textAlign: 'center' }}>We've pinged walkers near you. Hang tight!</T>
+      {e ? (
+        <>
+          <View style={{ alignSelf: 'stretch', backgroundColor: C.sun, borderRadius: 16, borderWidth: 2, borderColor: C.ink, padding: 12 }}>
+            <T style={{ fontSize: 12 }} bold>⏱️ Estimated time to find a walker</T>
+            <Text style={{ fontFamily: F.display, fontSize: 26, color: C.ink }}>{e.eta_label}</Text>
+            {e.arrive_minutes ? <T style={{ fontSize: 12 }}>Walker reaches you ~{e.arrive_minutes} min after accepting</T> : null}
+          </View>
+          <View style={{ alignSelf: 'stretch', borderRadius: 16, borderWidth: 2, borderColor: C.ink, padding: 12, gap: 6 }}>
+            <T muted style={{ fontSize: 12 }} bold>🔎 We keep searching until</T>
+            <Text style={{ fontFamily: F.display, fontSize: 22, color: C.ink }}>{e.deadline_label}</Text>
+            <View style={{ height: 10, borderRadius: 6, borderWidth: 2, borderColor: C.ink, overflow: 'hidden', backgroundColor: C.cream }}>
+              <View style={{ width: `${pct}%`, height: '100%', backgroundColor: C.coral }} />
+            </View>
+            {left < 3600 ? <T muted style={{ fontSize: 12 }}>{Math.floor(left / 60)} min {String(left % 60).padStart(2, '0')} s left</T> : null}
+          </View>
+          <T muted style={{ fontSize: 12, textAlign: 'center' }}>If no walker is available by then, the booking is cancelled and your payment is refunded within 2 days.</T>
+        </>
+      ) : null}
+    </Card>
   );
 }

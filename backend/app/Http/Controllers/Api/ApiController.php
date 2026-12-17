@@ -55,6 +55,7 @@ class ApiController extends Controller
             'owner' => self::user($b->owner) + ($isWalker && $b->isActive() ? ['phone' => $b->owner->phone] : []),
             'walker' => $b->walker ? self::user($b->walker) + (($isOwner && $b->isActive()) ? ['phone' => $b->walker->phone, 'lat' => $wp?->lat, 'lng' => $wp?->lng, 'location_at' => $wp?->location_at?->toIso8601String()] : []) : null,
             'distance_km' => round(($b->distance_m ?? 0) / 1000, 2),
+            'search' => $isOwner ? $b->searchEstimate() : null,
             'can_cancel' => $isOwner && $b->canCancel(),
             'can_rate' => $b->canRate($viewer),
             'started_at' => $b->started_at?->toIso8601String(), 'completed_at' => $b->completed_at?->toIso8601String(),

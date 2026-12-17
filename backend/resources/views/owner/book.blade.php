@@ -125,6 +125,7 @@
                     <span x-show="!busy">Continue to pay →</span><span x-show="busy" x-cloak>Creating booking…</span>
                 </button>
                 <p class="text-xs muted mt-3 text-center">🔒 Secure payment by Cashfree · Free cancellation up to {{ \App\Services\Settings::get('free_cancel_hours') }}h before</p>
+                <div class="mt-3 rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--soft)] p-3 text-xs leading-relaxed"><b>ℹ️ Please note:</b> Booking is accepted subject to availability of the walker. If no walker is available, your payment will be refunded within 2 days.</div>
             </div>
         </aside>
     </div>

@@ -34,6 +34,16 @@
                     <div class="relative size-24 mx-auto grid place-items-center"><span class="ping2 absolute inset-0 rounded-full bg-coral/40"></span><span class="text-5xl relative">🔎</span></div>
                     <h2 class="text-2xl font-bold mt-3">Finding your walker…</h2>
                     <p class="muted">{{ $b->preferred_walker_id ? 'Waiting for '.$b->preferredWalker->displayName().' to accept.' : "We've pinged walkers near you. Hang tight!" }}</p>
+                    @php($eta = $b->searchEstimate())
+                    <div class="mt-5 grid sm:grid-cols-2 gap-3 text-left">
+                        <div class="card-flat p-4 bg-sun! text-ink"><p class="text-xs font-bold opacity-80">⏱️ Estimated time to find a walker</p><b class="font-display text-2xl">{{ $eta['eta_label'] }}</b>@if($eta['arrive_minutes'])<p class="text-xs mt-1">Walker reaches you ~{{ $eta['arrive_minutes'] }} min after accepting</p>@endif</div>
+                        <div class="card-flat p-4" x-data="{ left: {{ $eta['seconds_left'] }}, total: {{ $eta['total_seconds'] }} }" x-init="setInterval(() => left = Math.max(0, left - 1), 1000)">
+                            <p class="text-xs font-bold muted">🔎 We keep searching until</p><b class="font-display text-2xl">{{ $eta['deadline_label'] }}</b>
+                            <div class="h-2 rounded-full bg-[var(--soft)] border-2 border-[var(--line)] mt-2 overflow-hidden"><div class="h-full bg-coral transition-all" :style="'width:' + Math.max(3, 100 - left / total * 100) + '%'"></div></div>
+                            <p class="text-xs muted mt-1" x-show="left < 3600" x-text="Math.floor(left / 60) + ' min ' + String(left % 60).padStart(2, '0') + ' s left'"></p>
+                        </div>
+                    </div>
+                    <p class="text-xs muted mt-3">If no walker is available by then, the booking is cancelled and your payment is refunded within 2 days.</p>
                 </div>
             @endif
 
