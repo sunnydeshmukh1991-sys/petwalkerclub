@@ -1,5 +1,5 @@
 <x-layouts.admin :title="'Booking '.$b->code">
-    <div class="grid xl:grid-cols-[1fr_380px] gap-5 items-start">
+    <div class="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-5 items-start">
         <div class="space-y-5">
             <div class="card p-5">
                 <div class="flex flex-wrap items-center gap-2"><x-status :b="$b" /><span class="pill">{{ $b->type === 'instant' ? '⚡ Instant' : '📅 Scheduled' }}</span><span class="pill">Payment: {{ ucfirst($b->payment_status) }}</span>@if($b->walker_paid_out)<span class="pill pill-completed">Walker paid</span>@endif</div>

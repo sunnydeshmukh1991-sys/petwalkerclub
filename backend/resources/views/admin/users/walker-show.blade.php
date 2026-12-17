@@ -1,5 +1,5 @@
 <x-layouts.admin :title="$u->displayName()">
-    <div class="grid xl:grid-cols-[1fr_380px] gap-5 items-start">
+    <div class="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-5 items-start">
         <div class="space-y-5">
             <div class="card p-5 flex flex-wrap items-center gap-4">
                 <x-avatar :user="$u" :size="80" />

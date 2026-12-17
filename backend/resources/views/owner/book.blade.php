@@ -1,8 +1,8 @@
 @php($mapsKey = \App\Services\Settings::get('google_maps_key'))
 @php($tzNow = now()->timezone($tz))
 <x-layouts.app title="Book a walk">
-    <div x-data="booker()" x-init="init()" class="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
-        <div class="space-y-5">
+    <div x-data="booker()" x-init="init()" class="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
+        <div class="space-y-5 min-w-0">
             <h1 class="text-3xl md:text-4xl font-bold">Book a walk 🦮</h1>
 
             {{-- 1. Pet --}}

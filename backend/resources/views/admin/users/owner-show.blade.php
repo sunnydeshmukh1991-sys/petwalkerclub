@@ -6,7 +6,7 @@
         @include('admin.users._ban', ['u' => $u])
     </div>
     @if($u->ban_reason)<div class="card-flat bg-pink! text-ink p-3 mb-5">Ban reason: {{ $u->ban_reason }}</div>@endif
-    <div class="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
+    <div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
         <div class="card p-5">
             <h2 class="text-lg font-bold mb-2">Bookings</h2>
             <div class="overflow-x-auto"><table class="table"><thead><tr><th>Code</th><th>Start</th><th>Pet</th><th>Walker</th><th>Total</th><th>Status</th></tr></thead><tbody>

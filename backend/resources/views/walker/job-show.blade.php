@@ -1,6 +1,6 @@
 @php($mine = $b->walker_id === auth()->id())
 <x-layouts.app :title="'Walk '.$b->code" role="walker">
-    <div class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         <div class="space-y-5">
             <a href="{{ $isOpen ? route('walker.requests') : route('walker.jobs') }}" class="muted font-bold">← Back</a>
             <div class="card p-5 md:p-6">

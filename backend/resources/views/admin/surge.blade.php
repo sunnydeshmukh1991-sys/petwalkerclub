@@ -28,7 +28,7 @@
             <template x-if="e"><form method="POST" :action="'{{ url('admin/surge') }}' + (e?.id ? '/' + e.id : '')" class="card p-6 w-full max-w-lg space-y-3 pop-in my-8" @click.outside="e = null">
                 @csrf
                 <h2 class="text-2xl font-bold" x-text="e?.id ? 'Edit surge rule' : 'New surge rule'"></h2>
-                <div class="grid grid-cols-[1fr_120px] gap-3">
+                <div class="grid grid-cols-[minmax(0,1fr)_120px] gap-3">
                     <div><label class="label">Name</label><input name="name" class="input" x-model="e.name" placeholder="Evening rush" required></div>
                     <div><label class="label">Multiplier</label><input name="multiplier" type="number" step="0.05" min="1" max="5" class="input" x-model="e.multiplier" required></div>
                 </div>

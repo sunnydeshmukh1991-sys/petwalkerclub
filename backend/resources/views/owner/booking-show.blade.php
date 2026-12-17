@@ -2,7 +2,7 @@
 @php($steps = ['searching' => 1, 'accepted' => 2, 'ongoing' => 3, 'completed' => 4])
 @php($cur = $steps[$b->status] ?? 0)
 <x-layouts.app :title="'Booking '.$b->code">
-    <div x-data="live()" x-init="start()" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+    <div x-data="live()" x-init="start()" class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         <div class="space-y-5">
             <a href="{{ route('owner.bookings') }}" class="muted font-bold">← All bookings</a>
             <div class="card p-5 md:p-6">

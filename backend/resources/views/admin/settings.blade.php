@@ -2,7 +2,7 @@
     <div class="flex gap-2 overflow-x-auto pb-2 mb-5">
         @foreach($groups as $k => $g)<a href="{{ route('admin.settings', $k) }}" class="btn btn-sm {{ $k === $group ? 'btn-ink' : 'btn-white' }}">{{ $g['title'] }}</a>@endforeach
     </div>
-    <div class="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
+    <div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
         <form method="POST" action="{{ route('admin.settings.update', $group) }}" class="card p-6 space-y-4">
             @csrf
             <h2 class="text-2xl font-bold">{{ $def['title'] }}</h2>
